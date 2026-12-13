@@ -69,7 +69,7 @@
             margin-bottom: 3px;
             color: #334155;
         }
-        input[type="text"], input[type="email"], input[type="file"], textarea {
+        input[type="text"], input[type="email"], input[type="file"], textarea, select {
             width: 100%;
             padding: 7px 8px;
             border: 1px solid #cbd5e1;
@@ -82,7 +82,7 @@
             resize: vertical;
             height: 55px;
         }
-        input:focus, textarea:focus {
+        input:focus, textarea:focus, select:focus {
             border-color: #102c4e;
         }
         .btn-generate {
@@ -114,6 +114,23 @@
             margin-top: 14px;
             box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
         }
+        .btn-download-pdf {
+            display: none;
+            width: 100%;
+            height: 48px;
+            background: linear-gradient(45deg, #b91c1c, #991b1b);
+            color: white;
+            border: none;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 48px;
+            margin-top: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(185, 28, 28, 0.3);
+        }
         #previewContainer {
             display: none;
             margin-top: 22px;
@@ -142,17 +159,17 @@
     <div class="row">
         <div class="col">
             <label>Full Name:</label>
-            <input type="text" id="cvName" value="BHABESH DAS">
+            <input type="text" id="cvName" value="">
         </div>
         <div class="col">
             <label>Mobile Number:</label>
-            <input type="text" id="cvMob" value="+91 8509580797">
+            <input type="text" id="cvMob" value="">
         </div>
     </div>
     <div class="row">
         <div class="col">
             <label>Email ID:</label>
-            <input type="email" id="cvEmail" value="dbhabesh26@gmail.com">
+            <input type="email" id="cvEmail" value="">
         </div>
         <div class="col">
             <label>Passport Size Photo:</label>
@@ -174,18 +191,22 @@
     <div class="section-header">2. Career Objective</div>
     <div class="row">
         <div class="col">
-            <textarea id="cvObjective">Motivated and dedicated individual with strong computer knowledge and academic background. Seeking an opportunity to work in a reputed organization where I can utilize my skills, enhance my knowledge, and contribute to the growth of the organization while building my professional career.</textarea>
+            <select id="cvObjective">
+                <option value="Motivated and dedicated individual with strong computer knowledge and academic background. Seeking an opportunity to work in a reputed organization where I can utilize my skills, enhance my knowledge, and contribute to the growth of the organization while building my professional career.">1. Motivated and dedicated individual with strong computer knowledge and academic background. Seeking an opportunity to work in a reputed organization where I can utilize my skills, enhance my knowledge, and contribute to the growth of the organization while building my professional career.</option>
+                <option value="Hardworking, reliable, and sincere individual seeking a suitable opportunity in a reputed organization to contribute honestly, learn quickly, and grow with the team.">2. Hardworking, reliable, and sincere individual seeking a suitable opportunity in a reputed organization to contribute honestly, learn quickly, and grow with the team.</option>
+                <option value="Punctual and committed candidate looking for a growth-oriented role where I can apply my dedication, adapt easily to responsibilities, and deliver dependable work.">3. Punctual and committed candidate looking for a growth-oriented role where I can apply my dedication, adapt easily to responsibilities, and deliver dependable work.</option>
+            </select>
         </div>
     </div>
 
     <!-- 3. Personal Information -->
     <div class="section-header">3. Personal Information</div>
     <div class="row">
-        <div class="col"><label>Father's Name:</label><input type="text" id="pFat" value="Mukul Das"></div>
-        <div class="col"><label>Date of Birth:</label><input type="text" id="pDob" value="15 March 2004"></div>
+        <div class="col"><label>Father's Name:</label><input type="text" id="pFat" value=""></div>
+        <div class="col"><label>Date of Birth:</label><input type="text" id="pDob" value=""></div>
     </div>
     <div class="row">
-        <div class="col"><label>Gender:</label><input type="text" id="pGen" value="Male"></div>
+        <div class="col"><label>Gender:</label><input type="text" id="pGen" value=""></div>
         <div class="col"><label>Marital Status:</label><input type="text" id="pMar" value="Single"></div>
     </div>
     <div class="row">
@@ -193,7 +214,7 @@
         <div class="col"><label>Religion:</label><input type="text" id="pRel" value="Hinduism"></div>
     </div>
     <div class="row">
-        <div class="col"><label>Category:</label><input type="text" id="pCat" value="SC"></div>
+        <div class="col"><label>Category:</label><input type="text" id="pCat" value=""></div>
     </div>
 
     <!-- 4. Educational Qualification (Separate Boxes) -->
@@ -203,36 +224,36 @@
     <div class="row">
         <div class="col"><label>Qualification</label><input type="text" id="e1_q" value="10th (Secondary)"></div>
         <div class="col"><label>Board/Univ</label><input type="text" id="e1_b" value="WBBSE"></div>
-        <div class="col"><label>Year</label><input type="text" id="e1_y" value="2019"></div>
-        <div class="col"><label>Marks/%</label><input type="text" id="e1_m" value="50%"></div>
-        <div class="col"><label>Status</label><input type="text" id="e1_s" value="Passed"></div>
+        <div class="col"><label>Year</label><input type="text" id="e1_y" value=""></div>
+        <div class="col"><label>Marks/%</label><input type="text" id="e1_m" value=""></div>
+        <div class="col"><label>Status</label><input type="text" id="e1_s" value=""></div>
     </div>
 
     <div class="sub-header">12th (Higher Secondary)</div>
     <div class="row">
         <div class="col"><label>Qualification</label><input type="text" id="e2_q" value="12th (Higher Secondary)"></div>
         <div class="col"><label>Board/Univ</label><input type="text" id="e2_b" value="WBCHSE"></div>
-        <div class="col"><label>Year</label><input type="text" id="e2_y" value="2021"></div>
-        <div class="col"><label>Marks/%</label><input type="text" id="e2_m" value="62%"></div>
-        <div class="col"><label>Status</label><input type="text" id="e2_s" value="Passed"></div>
+        <div class="col"><label>Year</label><input type="text" id="e2_y" value=""></div>
+        <div class="col"><label>Marks/%</label><input type="text" id="e2_m" value=""></div>
+        <div class="col"><label>Status</label><input type="text" id="e2_s" value=""></div>
     </div>
 
     <div class="sub-header">Graduation</div>
     <div class="row">
         <div class="col"><label>Qualification</label><input type="text" id="e3_q" value="Bachelor of Arts (B.A.)"></div>
-        <div class="col"><label>Board/Univ</label><input type="text" id="e3_b" value="The University of Burdwan"></div>
-        <div class="col"><label>Year</label><input type="text" id="e3_y" value="2024"></div>
-        <div class="col"><label>Marks/%</label><input type="text" id="e3_m" value="63%"></div>
-        <div class="col"><label>Status</label><input type="text" id="e3_s" value="Passed"></div>
+        <div class="col"><label>Board/Univ</label><input type="text" id="e3_b" value=""></div>
+        <div class="col"><label>Year</label><input type="text" id="e3_y" value=""></div>
+        <div class="col"><label>Marks/%</label><input type="text" id="e3_m" value=""></div>
+        <div class="col"><label>Status</label><input type="text" id="e3_s" value=""></div>
     </div>
 
     <div class="sub-header">Technical / Extra (Optional)</div>
     <div class="row">
         <div class="col"><label>Qualification</label><input type="text" id="e4_q" value="ITI COPA"></div>
         <div class="col"><label>Board/Univ</label><input type="text" id="e4_b" value="NCVT"></div>
-        <div class="col"><label>Year</label><input type="text" id="e4_y" value="2026"></div>
-        <div class="col"><label>Marks/%</label><input type="text" id="e4_m" value="79%"></div>
-        <div class="col"><label>Status</label><input type="text" id="e4_s" value="Passed"></div>
+        <div class="col"><label>Year</label><input type="text" id="e4_y" value=""></div>
+        <div class="col"><label>Marks/%</label><input type="text" id="e4_m" value=""></div>
+        <div class="col"><label>Status</label><input type="text" id="e4_s" value=""></div>
     </div>
 
     <!-- 5. Computer Skills (Optional) -->
@@ -279,13 +300,14 @@
     <!-- 9. Place & Date -->
     <div class="section-header">9. Place & Date</div>
     <div class="row">
-        <div class="col"><label>Place:</label><input type="text" id="cvPlace" value="Nakraconda"></div>
-        <div class="col"><label>Date:</label><input type="text" id="cvDate" value="16-11-2026"></div>
+        <div class="col"><label>Place:</label><input type="text" id="cvPlace" value=""></div>
+        <div class="col"><label>Date:</label><input type="text" id="cvDate" value=""></div>
     </div>
 
     <button type="button" class="btn-generate" onclick="generateCV()">Generate Navy Blue CV</button>
     
     <a id="downloadBtn" class="btn-download-direct">📥 Download CV (JPG)</a>
+    <button type="button" id="downloadPdfBtn" class="btn-download-pdf" onclick="downloadCVPdf()">📄 Download CV (.pdf)</button>
 
     <div id="previewContainer">
         <p style="font-size: 14px; font-weight: bold; margin: 15px 0 4px 0; color:#102c4e;">CV Preview:</p>
@@ -296,6 +318,8 @@
 
 <script>
 let uploadedPhoto = null;
+let latestPdfBlobUrl = null;
+let latestPdfFileName = "My_CV.pdf";
 
 document.getElementById('photoInput').addEventListener('change', function(e) {
     const file = e.target.files[0];
@@ -326,6 +350,87 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
     }
     ctx.fillText(line.trim(), x, currentY);
     return currentY + lineHeight;
+}
+
+function buildA4PdfBlob(canvas) {
+    // High-quality JPEG stream inside an A4 PDF (595.28 x 841.89 pt)
+    const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.98);
+    const base64Data = jpegDataUrl.split(',')[1];
+    const binaryStr = atob(base64Data);
+    const imgBytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) {
+        imgBytes[i] = binaryStr.charCodeAt(i);
+    }
+
+    const pageW = 595.28;
+    const pageH = 841.89;
+    const imgW = canvas.width;
+    const imgH = canvas.height;
+
+    const encoder = new TextEncoder();
+    const parts = [];
+    let currentOffset = 0;
+    const offsets = [0];
+
+    function pushStr(str) {
+        const bytes = encoder.encode(str);
+        parts.push(bytes);
+        currentOffset += bytes.length;
+    }
+
+    function pushBytes(bytes) {
+        parts.push(bytes);
+        currentOffset += bytes.length;
+    }
+
+    pushStr("%PDF-1.4\n");
+
+    // 1: Catalog
+    offsets.push(currentOffset);
+    pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+    // 2: Pages
+    offsets.push(currentOffset);
+    pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+
+    // 3: Page
+    offsets.push(currentOffset);
+    pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+
+    // 4: Image XObject
+    offsets.push(currentOffset);
+    pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+    pushBytes(imgBytes);
+    pushStr("\nendstream\nendobj\n");
+
+    // 5: Content stream drawing full A4 image
+    const contentStream = `q\n${pageW.toFixed(2)} 0 0 ${pageH.toFixed(2)} 0 0 cm\n/Im0 Do\nQ\n`;
+    const contentBytes = encoder.encode(contentStream);
+    offsets.push(currentOffset);
+    pushStr(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+    pushBytes(contentBytes);
+    pushStr("endstream\nendobj\n");
+
+    const xrefStart = currentOffset;
+    pushStr(`xref\n0 ${offsets.length}\n`);
+    pushStr("0000000000 65535 f \n");
+    for (let i = 1; i < offsets.length; i++) {
+        pushStr(String(offsets[i]).padStart(10, '0') + " 00000 n \n");
+    }
+
+    pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+    return new Blob(parts, { type: "application/pdf" });
+}
+
+function downloadCVPdf() {
+    if (!latestPdfBlobUrl) return;
+    const link = document.createElement('a');
+    link.href = latestPdfBlobUrl;
+    link.download = latestPdfFileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 }
 
 function generateCV() {
@@ -626,12 +731,23 @@ function generateCV() {
 
     // Output Data URL
     const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-    const fileName = (name.replace(/\s+/g, '_') || "My") + "_CV.jpg";
+    const baseName = name.replace(/\s+/g, '_') || "My";
+    const fileName = baseName + "_CV.jpg";
+    latestPdfFileName = baseName + "_CV.pdf";
+
+    if (latestPdfBlobUrl) {
+        URL.revokeObjectURL(latestPdfBlobUrl);
+    }
+    const pdfBlob = buildA4PdfBlob(canvas);
+    latestPdfBlobUrl = URL.createObjectURL(pdfBlob);
 
     const dlBtn = document.getElementById('downloadBtn');
     dlBtn.href = dataUrl;
     dlBtn.download = fileName;
     dlBtn.style.display = 'block';
+
+    const dlPdfBtn = document.getElementById('downloadPdfBtn');
+    dlPdfBtn.style.display = 'block';
 
     const previewContainer = document.getElementById('previewContainer');
     const previewImg = document.getElementById('cvPreviewImg');
@@ -644,4 +760,3 @@ function generateCV() {
 
 </body>
 </html>
-
