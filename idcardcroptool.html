@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart CSC & Digital Tools Hub</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --grad-purple: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+    --grad-orange: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%);
+    --grad-pink: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+    --grad-blue: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    --grad-emerald: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    --grad-rose: linear-gradient(135deg, #e11d48 0%, #f97316 100%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text-main); padding-bottom: 40px; }
+
+  .topbar {
+    background: #0f172a; color: #fff; padding: 14px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 50;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+  .brand span { background: linear-gradient(90deg, #38bdf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .badge-offline { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }
+
+  .container { max-width: 1150px; margin: 22px auto; padding: 0 16px; }
+
+  .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .banner-card {
+    border-radius: 18px; padding: 22px; color: #fff;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 10px 20px -5px rgba(0,0,0,0.15);
+  }
+  .banner-card:hover { transform: translateY(-3px); }
+  .banner-purple { background: var(--grad-purple); }
+  .banner-orange { background: var(--grad-orange); }
+  .banner-left { display: flex; align-items: center; gap: 14px; }
+  .banner-icon { width: 52px; height: 52px; background: rgba(255,255,255,0.2); border-radius: 14px; display: grid; place-items: center; font-size: 1.6rem; flex-shrink: 0; }
+  .banner-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
+  .banner-sub { font-size: 0.82rem; opacity: 0.9; }
+  .banner-btn { background: rgba(255,255,255,0.22); padding: 8px 14px; border-radius: 99px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+
+  .sec-title { font-size: 1.05rem; font-weight: 700; color: #1e293b; margin: 18px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .sec-title::before { content: ""; width: 4px; height: 18px; background: #6366f1; border-radius: 4px; }
+
+  .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+  .tool-card {
+    background: var(--card-bg); border-radius: 16px; padding: 16px;
+    display: flex; align-items: center; gap: 14px; border: 1px solid #e2e8f0;
+    cursor: pointer; transition: all 0.2s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+  .tool-card:hover { transform: translateY(-3px); border-color: #818cf8; box-shadow: 0 10px 20px rgba(99, 102, 241, 0.12); }
+  .tool-icon { width: 48px; height: 48px; border-radius: 12px; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0; }
+  .tool-info h3 { font-size: 0.98rem; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
+  .tool-info p { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
+  .tool-arrow { margin-left: auto; color: #94a3b8; font-weight: bold; }
+
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(4px); z-index: 100; padding: 12px; overflow-y: auto;
+    align-items: flex-start; justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-box {
+    background: #fff; width: 100%; max-width: 960px; border-radius: 20px;
+    overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4); margin: auto;
+  }
+  .modal-header {
+    background: var(--grad-pink); color: #fff; padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-header h2 { font-size: 1.05rem; font-weight: 700; }
+  .close-btn {
+    background: rgba(255,255,255,0.25); border: none; color: #fff;
+    width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer;
+  }
+  .modal-body { padding: 16px; }
+
+  .security-note {
+    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+    padding: 10px 14px; border-radius: 10px; font-size: 0.78rem; margin-bottom: 12px;
+  }
+
+  .dropzone {
+    border: 2px dashed #8b5cf6; border-radius: 14px; padding: 24px 14px;
+    text-align: center; background: #f5f3ff; cursor: pointer; transition: 0.2s;
+  }
+  .dropzone:hover { background: #ede9fe; }
+  .dropzone h4 { font-size: 0.98rem; color: #1e293b; margin: 6px 0 3px; }
+  .dropzone span { font-size: 0.76rem; color: #475569; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+  .btn {
+    border: none; padding: 9px 14px; border-radius: 10px; font-size: 0.82rem;
+    font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--grad-pink); color: #fff; }
+  .btn-blue { background: var(--grad-blue); color: #fff; }
+  .btn-emerald { background: var(--grad-emerald); color: #fff; }
+  .btn-outline { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+  .btn.active-tab { background: var(--grad-pink); color: #fff; border: none; }
+
+  .cards-preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-top: 12px; }
+  .card-slot { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; }
+  .card-slot-head { display: flex; justify-content: space-between; font-size: 0.76rem; color: #475569; margin-bottom: 8px; font-weight: 600; }
+  .card-slot canvas { width: 100%; height: auto; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; display: block; }
+
+  .manual-area { display: none; background: #0f172a; padding: 12px; border-radius: 12px; margin-top: 12px; text-align: center; }
+  .manual-canvas-scroll { max-height: 440px; overflow: auto; border-radius: 8px; background: #1e293b; padding: 6px; }
+  .manual-area canvas { max-width: 100%; max-height: 360px; border: 1px solid #475569; touch-action: none; cursor: crosshair; }
+  .manual-area.zoom-active canvas { max-width: none; max-height: none; }
+
+  .studio-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+  @media (max-width: 780px) { .studio-grid { grid-template-columns: 1fr; } }
+  .control-box { background: #f8fafc; padding: 14px; border-radius: 14px; border: 1px solid #e2e8f0; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 0.78rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+  .form-group select, .form-group input[type="number"], .form-group input[type="text"], .form-group input[type="url"] {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; background: #fff;
+  }
+  .size-unit-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
+  .custom-dim-row { display: none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .custom-dim-row.active { display: grid; }
+  .size-info-badge {
+    font-size: 0.74rem; color: #0f172a; background: #e0e7ff; border: 1px solid #c7d2fe;
+    padding: 6px 8px; border-radius: 8px; margin-top: 6px; font-weight: 600;
+  }
+
+  .sheet-preview-wrap { background: #cbd5e1; padding: 12px; border-radius: 14px; text-align: center; overflow: auto; }
+  .rotate-tip {
+    background: #fef3c7; border: 1px solid #f59e0b; color: #78350f;
+    padding: 8px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 600; margin-bottom: 8px;
+  }
+  .sheet-preview-wrap canvas {
+    max-width: 100%; height: auto; box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    background: #fff; cursor: pointer; touch-action: manipulation;
+  }
+
+  .links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+  .link-item {
+    background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .del-link { background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">⚡ <span>SMART TOOLS HUB</span></div>
+  <div class="badge-offline">● Offline Ready</div>
+</div>
+
+<div class="container">
+  <div class="hero-grid">
+    <div class="banner-card banner-purple" onclick="openLinksModal()">
+      <div class="banner-left">
+        <div class="banner-icon">🏛️</div>
+        <div>
+          <div class="banner-title">प्रयोजनीय सरकारी वेबसाइट</div>
+          <div class="banner-sub">Citizen Portals • WB Govt • Essential Links</div>
+        </div>
+      </div>
+      <div class="banner-btn">Open Links →</div>
+    </div>
+
+    <div class="banner-card banner-orange" onclick="openPassportModal()">
+      <div class="banner-left">
+        <div class="banner-icon">📸</div>
+        <div>
+          <div class="banner-title">Passport Photo Studio</div>
+          <div class="banner-sub">3.5×4.5 cm, 2×2 in & Custom • 4×6 & A4 • Tap 90°</div>
+        </div>
+      </div>
+      <div class="banner-btn">Open Studio →</div>
+    </div>
+  </div>
+
+  <div class="sec-title">Smart PVC Card Auto Crop & Print Tools (Grid View)</div>
+
+  <div class="tools-grid">
+    <div class="tool-card" onclick="openCardModal('ration')">
+      <div class="tool-icon" style="background: var(--grad-pink);">🪪</div>
+      <div class="tool-info">
+        <h3>Ration Card Crop</h3>
+        <p>Image / Screenshot / PDF → Front + Back Auto/Manual Crop</p>
+      </div>
+      <div class="tool-arrow">→</div>
+    </div>
+
+    <div class="tool-card" onclick="openCardModal('pan')">
+      <div class="tool-icon" style="background: var(--grad-blue);">PAN</div>
+      <div class="tool-info">
+        <h3>PAN / Other Card Crop</h3>
+        <p>Image / PDF → Auto Crop & PVC Size (85.6×54 mm)</p>
+      </div>
+      <div class="tool-arrow">→</div>
+    </div>
+
+    <div class="tool-card" onclick="openCardModal('aadhaar')">
+      <div class="tool-icon" style="background: var(--grad-rose);">🆔</div>
+      <div class="tool-info">
+        <h3>Aadhaar Card PVC Crop</h3>
+        <p>Image / PDF → Front + Back Auto & Manual Crop</p>
+      </div>
+      <div class="tool-arrow">→</div>
+    </div>
+
+    <div class="tool-card" onclick="openCardModal('voter')">
+      <div class="tool-icon" style="background: var(--grad-emerald);">🗳️</div>
+      <div class="tool-info">
+        <h3>Voter Card (EPIC) Crop</h3>
+        <p>Image / PDF → Front + Back Auto & Manual Crop</p>
+      </div>
+      <div class="tool-arrow">→</div>
+    </div>
+
+    <div class="tool-card" onclick="openPassportModal()">
+      <div class="tool-icon" style="background: var(--grad-orange);">🖼️</div>
+      <div class="tool-info">
+        <h3>Passport Photo Maker</h3>
+        <p>3.5×4.5 cm, 2×2 in & Custom • 4×6 & A4 • 90° Rotate</p>
+      </div>
+      <div class="tool-arrow">→</div>
+    </div>
+
+    <div class="tool-card" onclick="openLinksModal()">
+      <div class="tool-icon" style="background: var(--grad-purple);">🔗</div>
+      <div class="tool-info">
+        <h3>Useful CSC Portals</h3>
+        <p>WB e-District, Banglarbhumi, NSDL, UIDAI + Custom Links</p>
+      </div>
+      <div class="tool-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 1. PVC CARD CROPPER MODAL ==================== -->
+<div class="modal-overlay" id="cardModal">
+  <div class="modal-box">
+    <div class="modal-header" id="cardModalHeader">
+      <h2 id="cardModalTitle">Ration Card → PVC Auto Crop</h2>
+      <button class="close-btn" onclick="closeModal('cardModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="security-note" id="cardStatusMsg">
+        🔒 <b>100% Local Device Processing:</b> फ़ाइल सीधे आपके फ़ोन में प्रोसेस होती है, किसी सर्वर पर नहीं जाती। JPG/PNG/Screenshot ऑफ़लाइन तुरंत क्रॉप होता है।
+      </div>
+
+      <input type="file" id="cardFileInput" accept="image/*,.pdf,application/pdf" hidden onchange="handleCardFile(event)">
+      <div class="dropzone" onclick="document.getElementById('cardFileInput').click()">
+        <div style="font-size:2rem;">🖼️</div>
+        <h4 id="dropLabel">Tap Here to Select Card Photo / Screenshot / PDF</h4>
+        <span>Auto Crop Front & Back (Full Bottom Included) • Manual Drag Crop • PVC Size (85.6 × 54 mm • 300 DPI)</span>
+      </div>
+
+      <div class="btn-row" id="cardModeRow" style="display:none;">
+        <button class="btn active-tab" id="btnAutoCrop" onclick="setCropMode('auto')">✨ Auto Crop</button>
+        <button class="btn btn-outline" id="btnManualCrop" onclick="setCropMode('manual')">✂️ Manual Crop (Drag)</button>
+        <select id="manualTarget" class="btn btn-outline" style="display:none;">
+          <option value="front">Set to: Front Side</option>
+          <option value="back">Set to: Back Side</option>
+        </select>
+        <button class="btn btn-emerald" id="btnApplyManual" style="display:none;" onclick="applyManualSelection()">✔ Apply Crop</button>
+      </div>
+
+      <div class="manual-area" id="manualArea">
+        <p style="color:#e2e8f0; font-size:0.78rem; margin-bottom:8px;">2 उंगली से Zoom व ऊपर-नीचे/बाएँ-दाएँ खिसकाएं (Drag), और 1 उंगली से क्रॉप बॉक्स चुनें:</p>
+        <div class="manual-canvas-scroll" id="manualScrollBox">
+          <canvas id="sourceCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="cards-preview" id="cardsPreview" style="display:none;">
+        <div class="card-slot">
+          <div class="card-slot-head"><span>Front Side</span><span>85.6 × 54 mm • 300 DPI</span></div>
+          <canvas id="frontCanvas" width="1011" height="638"></canvas>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="downloadCanvas('frontCanvas', 'Card_Front_PVC.jpg')">⬇ Download Front JPG</button>
+          </div>
+        </div>
+        <div class="card-slot">
+          <div class="card-slot-head"><span>Back Side</span><span>85.6 × 54 mm • 300 DPI</span></div>
+          <canvas id="backCanvas" width="1011" height="638"></canvas>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="downloadCanvas('backCanvas', 'Card_Back_PVC.jpg')">⬇ Download Back JPG</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" id="cardDownloadBar" style="display:none; border-top:1px solid #e2e8f0; padding-top:12px;">
+        <button class="btn btn-outline" onclick="downloadCombinedPVC()">⬇ Both Side-by-Side</button>
+        <button class="btn btn-primary" onclick="generateCardPrintSheet('A4')">🖨️ A4 Printable</button>
+        <button class="btn btn-blue" onclick="generateCardPrintSheet('4x6')">🖼️ 4×6 Page Print</button>
+        <button class="btn btn-outline" onclick="document.getElementById('cardFileInput').click()">🔄 Change File</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. PASSPORT PHOTO STUDIO MODAL ==================== -->
+<div class="modal-overlay" id="passportModal">
+  <div class="modal-box">
+    <div class="modal-header" style="background: var(--grad-orange);">
+      <h2>📸 Passport Photo Maker (3.5×4.5 cm, 2×2 in & Custom)</h2>
+      <button class="close-btn" onclick="closeModal('passportModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="studio-grid">
+        <div class="control-box">
+          <input type="file" id="photoInput" accept="image/*" hidden onchange="loadPassportPhoto(event)">
+          <button class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:12px;" onclick="document.getElementById('photoInput').click()">📁 Upload Customer Photo</button>
+
+          <div class="form-group">
+            <label>Photo Size & Unit (फ़ोटो साइज़ व यूनिट — 300 DPI)</label>
+            <div class="size-unit-row">
+              <select id="photoSizePreset" onchange="handlePhotoSizeChange()">
+                <option value="std_35x45" selected>Standard Passport (3.5 × 4.5 cm)</option>
+                <option value="large_2x2">Large / Airport-Visa Square (2 × 2 inch / 51×51 mm)</option>
+                <option value="stamp_25x30">Stamp Size (2.5 × 3.0 cm)</option>
+                <option value="postcard_4x6">Postcard Size (4 × 6 inch)</option>
+                <option value="custom">Custom Size (W × H)</option>
+              </select>
+              <select id="photoUnit" onchange="handlePhotoUnitChange()">
+                <option value="cm" selected>cm</option>
+                <option value="mm">mm</option>
+                <option value="inch">inch</option>
+              </select>
+            </div>
+            <div class="custom-dim-row" id="customDimRow">
+              <div>
+                <label id="customWLabel">Width (cm)</label>
+                <input type="number" id="customWidthVal" value="3.5" min="0.5" max="30" step="0.1" oninput="renderPassportSheet()">
+              </div>
+              <div>
+                <label id="customHLabel">Height (cm)</label>
+                <input type="number" id="customHeightVal" value="4.5" min="0.5" max="30" step="0.1" oninput="renderPassportSheet()">
+              </div>
+            </div>
+            <div class="size-info-badge" id="sizeInfoBadge">Ratio 3.5 : 4.5 • 3.50 × 4.50 cm (413 × 531 px @ 300 DPI)</div>
+          </div>
+
+          <div class="form-group">
+            <label>1. Paper Layout & Orientation (पेज लेआउट)</label>
+            <select id="paperLayout" onchange="handleLayoutChange()">
+              <option value="4x6_v" selected>4 × 6 Inch — Vertical (Portrait) • Printer Ready</option>
+              <option value="4x6_h">4 × 6 Inch — Horizontal (Landscape)</option>
+              <option value="A4_v">A4 Sheet — Vertical (Portrait)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>2. Number of Photos (कितनी फोटो चाहिए?)</label>
+            <input type="number" id="photoCount" value="6" min="1" max="60" oninput="renderPassportSheet()">
+          </div>
+
+          <div class="form-group">
+            <label>3. Black Border Thickness (ब्लैक बॉर्डर)</label>
+            <select id="borderWidth" onchange="renderPassportSheet()">
+              <option value="3">Thin Classic Black Border (3px)</option>
+              <option value="5" selected>Medium Studio Black Border (5px)</option>
+              <option value="8">Thick Bold Black Border (8px)</option>
+              <option value="0">No Border</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>4. Zoom & Vertical Position (ज़ूम व चेहरा सेट करें)</label>
+            <input type="range" id="photoZoom" min="1" max="2.2" step="0.05" value="1" style="width:100%;" oninput="renderPassportSheet()">
+            <input type="range" id="photoOffsetY" min="-150" max="150" step="5" value="0" style="width:100%; margin-top:6px;" oninput="renderPassportSheet()">
+          </div>
+
+          <div class="form-group">
+            <label>5. Brightness Enhance</label>
+            <input type="range" id="photoBright" min="85" max="130" value="104" style="width:100%;" oninput="renderPassportSheet()">
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-outline" style="flex:1; justify-content:center;" onclick="resetAllRotations()">↺ Reset 90° Rotations</button>
+            <button class="btn btn-emerald" style="flex:1.4; justify-content:center;" onclick="downloadPassportSheet()">⬇ Download Sheet (JPG)</button>
+          </div>
+        </div>
+
+        <div class="sheet-preview-wrap">
+          <div class="rotate-tip">
+            🔄 टिप: प्रिंटर में <b>Actual Size / 100% Scale</b> पर प्रिंट करें ताकि सटीक माप आए। प्रीव्यू में किसी भी फ़ोटो पर टैप करें तो <b>90° घूम जाएगी</b>।
+          </div>
+          <canvas id="passportSheetCanvas" width="1200" height="1800" onclick="handleSheetTap(event)"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 3. USEFUL LINKS MODAL ==================== -->
+<div class="modal-overlay" id="linksModal">
+  <div class="modal-box">
+    <div class="modal-header" style="background: var(--grad-purple);">
+      <h2>🏛️ Useful Govt & CSC Portals</h2>
+      <button class="close-btn" onclick="closeModal('linksModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <input type="text" id="newLinkName" placeholder="Portal Name" style="flex:1; min-width:140px; padding:8px; border-radius:8px; border:1px solid #cbd5e1;">
+        <input type="url" id="newLinkUrl" placeholder="https://..." style="flex:1.5; min-width:170px; padding:8px; border-radius:8px; border:1px solid #cbd5e1;">
+        <button class="btn btn-primary" onclick="addCustomLink()">+ Add Link</button>
+      </div>
+      <div class="links-grid" id="linksContainer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+let currentCardType = 'ration';
+let loadedDocCanvas = document.createElement('canvas');
+let isDrawing = false, startX = 0, startY = 0, selRect = null;
+let pinchZoomLevel = 1, pinchStartDist = 0, pinchStartZoom = 1, isPinching = false;
+let pinchPrevMidX = 0, pinchPrevMidY = 0;
+
+const defaultLinks = [
+  { name: "WB e-District Portal", url: "https://edistrict.wb.gov.in/" },
+  { name: "WB Food / Ration Card", url: "https://food.wb.gov.in/" },
+  { name: "Banglarbhumi (Land)", url: "https://banglarbhumi.gov.in/" },
+  { name: "UIDAI Aadhaar Portal", url: "https://myaadhaar.uidai.gov.in/" },
+  { name: "NSDL PAN Services", url: "https://www.onlineservices.nsdl.com/" },
+  { name: "UTIITSL PAN Portal", url: "https://www.pan.utiitsl.com/" },
+  { name: "Voter Service Portal", url: "https://voters.eci.gov.in/" },
+  { name: "PM Kisan Samman Nidhi", url: "https://pmkisan.gov.in/" }
+];
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+/* ==================== 1. PVC CARD CROPPER LOGIC ==================== */
+function openCardModal(type) {
+  currentCardType = type;
+  const titles = {
+    ration: "রেশন কার্ড / Ration Card → PVC Crop",
+    pan: "PAN Card → PVC Crop",
+    aadhaar: "Aadhaar Card → PVC Crop",
+    voter: "Voter ID (EPIC) → PVC Crop"
+  };
+  const headers = {
+    ration: "var(--grad-pink)",
+    pan: "var(--grad-blue)",
+    aadhaar: "var(--grad-rose)",
+    voter: "var(--grad-emerald)"
+  };
+  document.getElementById('cardModalTitle').innerText = titles[type];
+  document.getElementById('cardModalHeader').style.background = headers[type];
+  document.getElementById('cardModal').classList.add('active');
+}
+
+async function handleCardFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+
+  if (isPdf) {
+    if (!window.pdfjsLib) {
+      document.getElementById('cardStatusMsg').innerHTML =
+        "⚠️ <b>PDF इंजन लोड नहीं है:</b> कृपया कार्ड की <b>JPG/PNG फ़ोटो या स्क्रीनशॉट</b> चुनें—ऑफ़लाइन तुरंत क्रॉप होगा!";
+      setCropMode('manual');
+      return;
+    }
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({ scale: 2.5 });
+      loadedDocCanvas.width = viewport.width;
+      loadedDocCanvas.height = viewport.height;
+      await page.render({ canvasContext: loadedDocCanvas.getContext('2d'), viewport }).promise;
+      processAutoCrop();
+    } catch (err) {
+      document.getElementById('cardStatusMsg').innerHTML =
+        "⚠️ ऑफ़लाइन में PDF रेंडर नहीं हो सका—कृपया कार्ड की <b>JPG/PNG फ़ोटो या स्क्रीनशॉट</b> अपलोड करें।";
+      setCropMode('manual');
+    }
+  } else {
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        loadedDocCanvas.width = img.width;
+        loadedDocCanvas.height = img.height;
+        loadedDocCanvas.getContext('2d').drawImage(img, 0, 0);
+        processAutoCrop();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function processAutoCrop() {
+  const frontCtx = document.getElementById('frontCanvas').getContext('2d');
+  const backCtx = document.getElementById('backCanvas').getContext('2d');
+  frontCtx.fillStyle = "#fff";
+  frontCtx.fillRect(0, 0, 1011, 638);
+  backCtx.fillStyle = "#fff";
+  backCtx.fillRect(0, 0, 1011, 638);
+
+  if (currentCardType === 'aadhaar') {
+    const bounds = detectNonWhiteBounds(loadedDocCanvas);
+    const fullBottomY = Math.min(loadedDocCanvas.height, bounds.y + bounds.h);
+    const cardW = bounds.w * 0.488;
+    const cardH = Math.min(fullBottomY, Math.max(cardW * (54 / 85.6), bounds.h * 0.255));
+    const topY = Math.max(0, fullBottomY - cardH);
+    const drawH = fullBottomY - topY;
+
+    frontCtx.drawImage(loadedDocCanvas, bounds.x, topY, cardW, drawH, 0, 0, 1011, 638);
+    backCtx.drawImage(loadedDocCanvas, bounds.x + bounds.w - cardW, topY, cardW, drawH, 0, 0, 1011, 638);
+  } else {
+    const bounds = detectNonWhiteBounds(loadedDocCanvas);
+    if (currentCardType === 'ration' || currentCardType === 'pan') {
+      const cardW = bounds.w * 0.485;
+      const cardH = cardW * (54 / 85.6);
+      const topY = Math.max(0, bounds.y + bounds.h - cardH - (bounds.h * 0.015));
+      frontCtx.drawImage(loadedDocCanvas, bounds.x, topY, cardW, cardH, 0, 0, 1011, 638);
+      backCtx.drawImage(loadedDocCanvas, bounds.x + bounds.w - cardW, topY, cardW, cardH, 0, 0, 1011, 638);
+    } else {
+      const halfW = bounds.w / 2;
+      frontCtx.drawImage(loadedDocCanvas, bounds.x, bounds.y, halfW, bounds.h, 0, 0, 1011, 638);
+      backCtx.drawImage(loadedDocCanvas, bounds.x + halfW, bounds.y, halfW, bounds.h, 0, 0, 1011, 638);
+    }
+  }
+
+  document.getElementById('cardModeRow').style.display = 'flex';
+  document.getElementById('cardsPreview').style.display = 'grid';
+  document.getElementById('cardDownloadBar').style.display = 'flex';
+  setCropMode('auto');
+}
+
+function detectNonWhiteBounds(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  const imgData = ctx.getImageData(0, 0, w, h).data;
+  let minX = w, minY = h, maxX = 0, maxY = 0;
+
+  for (let y = 0; y < h; y += 2) {
+    for (let x = 0; x < w; x += 2) {
+      const i = (y * w + x) * 4;
+      if (imgData[i+3] > 20 && (imgData[i] < 245 || imgData[i+1] < 245 || imgData[i+2] < 245)) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX <= minX || maxY <= minY) return { x: 0, y: 0, w, h };
+  maxY = Math.min(h, maxY + 6);
+  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+}
+
+function supportsTwoFingerPinch() {
+  return currentCardType === 'aadhaar' || currentCardType === 'ration' || currentCardType === 'pan' || currentCardType === 'voter';
+}
+
+function applyPinchZoomVisual() {
+  const sc = document.getElementById('sourceCanvas');
+  const area = document.getElementById('manualArea');
+  if (!supportsTwoFingerPinch() || pinchZoomLevel <= 1.02 || !sc.width) {
+    area.classList.remove('zoom-active');
+    sc.style.width = '';
+    sc.style.height = '';
+    return;
+  }
+  area.classList.add('zoom-active');
+  const baseW = Math.min(sc.width, area.clientWidth ? area.clientWidth - 28 : sc.width);
+  const ratio = sc.height / sc.width;
+  const wPx = Math.round(baseW * pinchZoomLevel);
+  sc.style.width = wPx + 'px';
+  sc.style.height = Math.round(wPx * ratio) + 'px';
+}
+
+function getTouchDistance(t1, t2) {
+  return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+}
+
+function getTouchMidpoint(t1, t2) {
+  return {
+    x: (t1.clientX + t2.clientX) / 2,
+    y: (t1.clientY + t2.clientY) / 2
+  };
+}
+
+function setCropMode(mode) {
+  const isManual = mode === 'manual';
+  document.getElementById('btnAutoCrop').className = isManual ? 'btn btn-outline' : 'btn active-tab';
+  document.getElementById('btnManualCrop').className = isManual ? 'btn active-tab' : 'btn btn-outline';
+  document.getElementById('manualArea').style.display = isManual ? 'block' : 'none';
+  document.getElementById('manualTarget').style.display = isManual ? 'inline-block' : 'none';
+  document.getElementById('btnApplyManual').style.display = isManual ? 'inline-flex' : 'none';
+
+  pinchZoomLevel = 1;
+  isPinching = false;
+  selRect = null;
+  applyPinchZoomVisual();
+
+  if (isManual && loadedDocCanvas.width > 0) {
+    const sc = document.getElementById('sourceCanvas');
+    sc.width = loadedDocCanvas.width;
+    sc.height = loadedDocCanvas.height;
+    redrawSelection();
+  }
+}
+
+const srcCanvas = document.getElementById('sourceCanvas');
+function getPos(e) {
+  const rect = srcCanvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (clientX - rect.left) * (srcCanvas.width / rect.width),
+    y: (clientY - rect.top) * (srcCanvas.height / rect.height)
+  };
+}
+
+srcCanvas.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  isDrawing = true;
+  const p = getPos(e);
+  startX = p.x;
+  startY = p.y;
+});
+
+srcCanvas.addEventListener('touchstart', e => {
+  if (e.touches.length >= 2 && supportsTwoFingerPinch()) {
+    isDrawing = false;
+    selRect = null;
+    isPinching = true;
+    pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+    pinchStartZoom = pinchZoomLevel;
+    const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+    pinchPrevMidX = mid.x;
+    pinchPrevMidY = mid.y;
+    redrawSelection();
+    return;
+  }
+  isPinching = false;
+  isDrawing = true;
+  const p = getPos(e);
+  startX = p.x;
+  startY = p.y;
+}, { passive: true });
+
+srcCanvas.addEventListener('mousemove', e => {
+  if (!isDrawing) return;
+  const p = getPos(e);
+  selRect = { x: Math.min(startX, p.x), y: Math.min(startY, p.y), w: Math.abs(p.x - startX), h: Math.abs(p.y - startY) };
+  redrawSelection();
+});
+
+srcCanvas.addEventListener('touchmove', e => {
+  if (e.touches.length >= 2 && supportsTwoFingerPinch()) {
+    e.preventDefault();
+    const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+    const dist = getTouchDistance(e.touches[0], e.touches[1]);
+    if (!isPinching) {
+      isPinching = true;
+      isDrawing = false;
+      selRect = null;
+      pinchStartDist = dist;
+      pinchStartZoom = pinchZoomLevel;
+      pinchPrevMidX = mid.x;
+      pinchPrevMidY = mid.y;
+      return;
+    }
+    if (pinchStartDist > 0) {
+      const nextZoom = Math.max(1, Math.min(4, pinchStartZoom * (dist / pinchStartDist)));
+      const scaleRatio = nextZoom / pinchZoomLevel;
+      pinchZoomLevel = nextZoom;
+      applyPinchZoomVisual();
+
+      const scrollBox = document.getElementById('manualScrollBox');
+      if (scrollBox) {
+        const boxRect = scrollBox.getBoundingClientRect();
+        const localMidX = mid.x - boxRect.left + scrollBox.scrollLeft;
+        const localMidY = mid.y - boxRect.top + scrollBox.scrollTop;
+        const dx = mid.x - pinchPrevMidX;
+        const dy = mid.y - pinchPrevMidY;
+        scrollBox.scrollLeft = Math.max(0, localMidX * scaleRatio - (mid.x - boxRect.left) - dx);
+        scrollBox.scrollTop = Math.max(0, localMidY * scaleRatio - (mid.y - boxRect.top) - dy);
+      }
+    }
+    pinchPrevMidX = mid.x;
+    pinchPrevMidY = mid.y;
+    redrawSelection();
+    return;
+  }
+  if (isPinching || !isDrawing) return;
+  e.preventDefault();
+  const p = getPos(e);
+  selRect = { x: Math.min(startX, p.x), y: Math.min(startY, p.y), w: Math.abs(p.x - startX), h: Math.abs(p.y - startY) };
+  redrawSelection();
+}, { passive: false });
+
+window.addEventListener('mouseup', () => isDrawing = false);
+window.addEventListener('touchend', e => {
+  if (!e.touches || e.touches.length < 2) isPinching = false;
+  if (!e.touches || e.touches.length === 0) isDrawing = false;
+});
+
+function redrawSelection() {
+  const ctx = srcCanvas.getContext('2d');
+  ctx.clearRect(0, 0, srcCanvas.width, srcCanvas.height);
+  ctx.drawImage(loadedDocCanvas, 0, 0);
+  if (selRect) {
+    ctx.strokeStyle = '#ec4899';
+    ctx.lineWidth = Math.max(4, srcCanvas.width / 200);
+    ctx.strokeRect(selRect.x, selRect.y, selRect.w, selRect.h);
+  }
+}
+
+function applyManualSelection() {
+  if (!selRect || selRect.w < 10) return;
+  const targetId = document.getElementById('manualTarget').value === 'front' ? 'frontCanvas' : 'backCanvas';
+  const tCtx = document.getElementById(targetId).getContext('2d');
+  tCtx.fillStyle = "#fff";
+  tCtx.fillRect(0, 0, 1011, 638);
+  tCtx.drawImage(loadedDocCanvas, selRect.x, selRect.y, selRect.w, selRect.h, 0, 0, 1011, 638);
+  document.getElementById('cardsPreview').style.display = 'grid';
+  document.getElementById('cardDownloadBar').style.display = 'flex';
+}
+
+function downloadCanvas(canvasId, filename) {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = document.getElementById(canvasId).toDataURL('image/jpeg', 0.95);
+  link.click();
+}
+
+function downloadCombinedPVC() {
+  const c = document.createElement('canvas');
+  c.width = 2080; c.height = 680;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(document.getElementById('frontCanvas'), 20, 20);
+  ctx.drawImage(document.getElementById('backCanvas'), 1050, 20);
+  const link = document.createElement('a');
+  link.download = 'PVC_Card_Both_Sides.jpg';
+  link.href = c.toDataURL('image/jpeg', 0.95);
+  link.click();
+}
+
+function generateCardPrintSheet(size) {
+  const c = document.createElement('canvas');
+  c.width = size === 'A4' ? 2480 : 1200;
+  c.height = size === 'A4' ? 3508 : 1800;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  if (size === 'A4') {
+    ctx.drawImage(document.getElementById('frontCanvas'), 180, 180, 1011, 638);
+    ctx.strokeRect(180, 180, 1011, 638);
+    ctx.drawImage(document.getElementById('backCanvas'), 1280, 180, 1011, 638);
+    ctx.strokeRect(1280, 180, 1011, 638);
+  } else {
+    ctx.drawImage(document.getElementById('frontCanvas'), 94, 160, 1011, 638);
+    ctx.strokeRect(94, 160, 1011, 638);
+    ctx.drawImage(document.getElementById('backCanvas'), 94, 960, 1011, 638);
+    ctx.strokeRect(94, 960, 1011, 638);
+  }
+
+  const link = document.createElement('a');
+  link.download = `PVC_Card_${size}_Print.jpg`;
+  link.href = c.toDataURL('image/jpeg', 0.96);
+  link.click();
+}
+
+/* ==================== 2. PASSPORT PHOTO STUDIO (SIZE + UNIT + LAYOUT + 90° ROTATE) ==================== */
+let passportImg = null;
+let photoRotations = {};
+let photoSlots = [];
+
+function convertToInches(val, unit) {
+  const num = parseFloat(val);
+  if (!num || num <= 0) return 1.38;
+  if (unit === 'inch') return num;
+  if (unit === 'mm') return num / 25.4;
+  return num / 2.54; // cm
+}
+
+function convertFromInches(inches, unit) {
+  if (unit === 'inch') return inches;
+  if (unit === 'mm') return inches * 25.4;
+  return inches * 2.54; // cm
+}
+
+function getSelectedPhotoDimensionsInches() {
+  const preset = document.getElementById('photoSizePreset').value;
+  const unit = document.getElementById('photoUnit').value;
+
+  if (preset === 'std_35x45') {
+    return { wIn: 3.5 / 2.54, hIn: 4.5 / 2.54, label: '3.5 : 4.5' };
+  }
+  if (preset === 'large_2x2') {
+    return { wIn: 2.0, hIn: 2.0, label: '2 : 2 (1:1)' };
+  }
+  if (preset === 'stamp_25x30') {
+    return { wIn: 2.5 / 2.54, hIn: 3.0 / 2.54, label: '2.5 : 3.0' };
+  }
+  if (preset === 'postcard_4x6') {
+    return { wIn: 4.0, hIn: 6.0, label: '4 : 6' };
+  }
+
+  const cw = parseFloat(document.getElementById('customWidthVal').value) || 3.5;
+  const ch = parseFloat(document.getElementById('customHeightVal').value) || 4.5;
+  return {
+    wIn: convertToInches(cw, unit),
+    hIn: convertToInches(ch, unit),
+    label: `${cw} : ${ch}`
+  };
+}
+
+function handlePhotoSizeChange() {
+  const preset = document.getElementById('photoSizePreset').value;
+  const unit = document.getElementById('photoUnit').value;
+  const customRow = document.getElementById('customDimRow');
+
+  if (preset === 'custom') {
+    customRow.classList.add('active');
+  } else {
+    customRow.classList.remove('active');
+    const dims = getSelectedPhotoDimensionsInches();
+    document.getElementById('customWidthVal').value = convertFromInches(dims.wIn, unit).toFixed(2);
+    document.getElementById('customHeightVal').value = convertFromInches(dims.hIn, unit).toFixed(2);
+  }
+  renderPassportSheet();
+}
+
+function handlePhotoUnitChange() {
+  const unit = document.getElementById('photoUnit').value;
+  const dims = getSelectedPhotoDimensionsInches();
+  document.getElementById('customWLabel').innerText = `Width (${unit})`;
+  document.getElementById('customHLabel').innerText = `Height (${unit})`;
+  document.getElementById('customWidthVal').value = convertFromInches(dims.wIn, unit).toFixed(2);
+  document.getElementById('customHeightVal').value = convertFromInches(dims.hIn, unit).toFixed(2);
+  renderPassportSheet();
+}
+
+function openPassportModal() {
+  document.getElementById('passportModal').classList.add('active');
+  renderPassportSheet();
+}
+
+function handleLayoutChange() {
+  renderPassportSheet();
+}
+
+function resetAllRotations() {
+  photoRotations = {};
+  renderPassportSheet();
+}
+
+function loadPassportPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      passportImg = img;
+      photoRotations = {};
+      renderPassportSheet();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderPassportSheet() {
+  const canvas = document.getElementById('passportSheetCanvas');
+  const ctx = canvas.getContext('2d');
+  const layout = document.getElementById('paperLayout').value;
+  const unit = document.getElementById('photoUnit').value;
+  const count = Math.max(1, parseInt(document.getElementById('photoCount').value) || 1);
+  const border = parseInt(document.getElementById('borderWidth').value);
+  const zoom = parseFloat(document.getElementById('photoZoom').value);
+  const offsetY = parseInt(document.getElementById('photoOffsetY').value);
+  const bright = parseInt(document.getElementById('photoBright').value);
+
+  const dims = getSelectedPhotoDimensionsInches();
+  const pW = Math.max(120, Math.round(dims.wIn * 300));
+  const pH = Math.max(120, Math.round(dims.hIn * 300));
+
+  const dispW = convertFromInches(dims.wIn, unit).toFixed(2);
+  const dispH = convertFromInches(dims.hIn, unit).toFixed(2);
+  document.getElementById('sizeInfoBadge').innerText =
+    `Ratio ${dims.label} • ${dispW} × ${dispH} ${unit} (${pW} × ${pH} px @ 300 DPI)`;
+
+  photoSlots = [];
+
+  if (layout === '4x6_v') {
+    canvas.width = 1200;
+    canvas.height = 1800;
+  } else if (layout === '4x6_h') {
+    canvas.width = 1800;
+    canvas.height = 1200;
+  } else {
+    canvas.width = 2480;
+    canvas.height = 3508;
+  }
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const margin = 42;
+  const gap = 56;
+  let curX = margin;
+  let curY = margin;
+  let rowMaxH = 0;
+
+  for (let i = 0; i < count; i++) {
+    const rotDeg = photoRotations[i] || 0;
+    const isSideways = (rotDeg === 90 || rotDeg === 270);
+    const boxW = isSideways ? pH : pW;
+    const boxH = isSideways ? pW : pH;
+
+    if (curX > margin && curX + boxW > canvas.width - margin) {
+      curX = margin;
+      curY += rowMaxH + gap;
+      rowMaxH = 0;
+    }
+
+    if (curY + boxH > canvas.height - margin) break;
+
+    const x = curX;
+    const y = curY;
+    photoSlots.push({ index: i, x, y, w: boxW, h: boxH });
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, boxW, boxH);
+    ctx.clip();
+
+    if (passportImg) {
+      ctx.filter = `brightness(${bright}%) contrast(103%)`;
+      const cx = x + boxW / 2;
+      const cy = y + boxH / 2;
+      ctx.translate(cx, cy);
+      ctx.rotate((rotDeg * Math.PI) / 180);
+
+      const imgRatio = passportImg.width / passportImg.height;
+      const targetRatio = pW / pH;
+      let drawW, drawH;
+      if (imgRatio > targetRatio) {
+        drawH = pH * zoom;
+        drawW = drawH * imgRatio;
+      } else {
+        drawW = pW * zoom;
+        drawH = drawW / imgRatio;
+      }
+      ctx.drawImage(passportImg, -drawW / 2, -drawH / 2 + offsetY, drawW, drawH);
+    } else {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(x, y, boxW, boxH);
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Photo ${i+1} (Tap 90°)`, x + boxW/2, y + boxH/2);
+    }
+    ctx.restore();
+
+    if (border > 0) {
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = border;
+      ctx.strokeRect(x + border/2, y + border/2, boxW - border, boxH - border);
+    }
+
+    curX += boxW + gap;
+    if (boxH > rowMaxH) rowMaxH = boxH;
+  }
+}
+
+function handleSheetTap(e) {
+  const canvas = document.getElementById('passportSheetCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const tapX = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const tapY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+  for (const slot of photoSlots) {
+    if (tapX >= slot.x && tapX <= slot.x + slot.w && tapY >= slot.y && tapY <= slot.y + slot.h) {
+      const currentDeg = photoRotations[slot.index] || 0;
+      photoRotations[slot.index] = (currentDeg + 90) % 360;
+      renderPassportSheet();
+      break;
+    }
+  }
+}
+
+function downloadPassportSheet() {
+  const layout = document.getElementById('paperLayout').value;
+  const preset = document.getElementById('photoSizePreset').value;
+  const count = document.getElementById('photoCount').value;
+  const link = document.createElement('a');
+  link.download = `Passport_${preset}_${count}Photos_${layout}.jpg`;
+  link.href = document.getElementById('passportSheetCanvas').toDataURL('image/jpeg', 0.96);
+  link.click();
+}
+
+/* ==================== 3. USEFUL LINKS MANAGER ==================== */
+function getSavedLinks() {
+  const saved = localStorage.getItem('smart_hub_links');
+  return saved ? JSON.parse(saved) : defaultLinks;
+}
+
+function openLinksModal() {
+  document.getElementById('linksModal').classList.add('active');
+  renderLinks();
+}
+
+function renderLinks() {
+  const links = getSavedLinks();
+  const box = document.getElementById('linksContainer');
+  box.innerHTML = '';
+  links.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'link-item';
+    div.innerHTML = `
+      <a href="${item.url}" target="_blank" style="text-decoration:none; color:#0f172a; font-weight:600; font-size:0.86rem; flex:1;">
+        🌐 ${item.name}
+      </a>
+      <button class="del-link" onclick="deleteLink(${idx})">✕</button>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function addCustomLink() {
+  const name = document.getElementById('newLinkName').value.trim();
+  let url = document.getElementById('newLinkUrl').value.trim();
+  if (!name || !url) return;
+  if (!url.startsWith('http')) url = 'https://' + url;
+  const links = getSavedLinks();
+  links.unshift({ name, url });
+  localStorage.setItem('smart_hub_links', JSON.stringify(links));
+  document.getElementById('newLinkName').value = '';
+  document.getElementById('newLinkUrl').value = '';
+  renderLinks();
+}
+
+function deleteLink(idx) {
+  const links = getSavedLinks();
+  links.splice(idx, 1);
+  localStorage.setItem('smart_hub_links', JSON.stringify(links));
+  renderLinks();
+}
+</script>
+</body>
+</html>

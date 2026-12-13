@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Data Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            padding: 16px;
+            color: #333;
+        }
+        .container {
+            max-width: 620px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        h2.form-title {
+            text-align: center;
+            margin-bottom: 18px;
+            color: #1a365d;
+            font-size: 20px;
+            text-transform: uppercase;
+        }
+        .section-header {
+            background-color: #edf2f7;
+            padding: 8px 10px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #2b6cb0;
+            margin: 14px 0 8px 0;
+            border-left: 4px solid #3182ce;
+            border-radius: 2px;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .col {
+            flex: 1;
+            min-width: 140px;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #4a5568;
+        }
+        input[type="text"], input[type="email"], input[type="date"], input[type="file"], select {
+            width: 100%;
+            height: 40px;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            background: #fff;
+        }
+        input:focus, select:focus {
+            border-color: #3182ce;
+        }
+        .btn-generate {
+            display: block;
+            width: 100%;
+            height: 46px;
+            background: linear-gradient(45deg, #3182ce, #2b6cb0);
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(49, 130, 206, 0.3);
+        }
+        .btn-download-direct {
+            display: none;
+            width: 100%;
+            height: 48px;
+            background: linear-gradient(45deg, #38a169, #2f855a);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 48px;
+            margin-top: 14px;
+            box-shadow: 0 4px 12px rgba(56, 161, 105, 0.3);
+        }
+        #previewContainer {
+            display: none;
+            margin-top: 22px;
+            text-align: center;
+        }
+        #previewContainer img {
+            max-width: 100%;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .note-text {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 class="form-title">Bio-Data Generator</h2>
+
+    <!-- Personal Details -->
+    <div class="section-header">1. PERSONAL DETAILS</div>
+    <div class="row">
+        <div class="col">
+            <label>First Name:</label>
+            <input type="text" id="fn" placeholder="First Name">
+        </div>
+        <div class="col">
+            <label>Middle Name:</label>
+            <input type="text" id="mn" placeholder="Optional">
+        </div>
+        <div class="col">
+            <label>Last Name:</label>
+            <input type="text" id="ln" placeholder="Last Name">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>Father's Name:</label>
+            <input type="text" id="fatName" placeholder="Father's Name">
+        </div>
+        <div class="col">
+            <label>Date of Birth:</label>
+            <input type="date" id="dob">
+        </div>
+        <div class="col">
+            <label>Gender:</label>
+            <select id="gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>Religion:</label>
+            <input type="text" id="religion" placeholder="e.g. Hindu / Muslim / Christian">
+        </div>
+        <div class="col">
+            <label>Marital Status:</label>
+            <select id="marital">
+                <option value="Unmarried">Unmarried</option>
+                <option value="Married">Married</option>
+                <option value="Divorced">Divorced</option>
+            </select>
+        </div>
+        <div class="col">
+            <label>Caste:</label>
+            <input type="text" id="caste" placeholder="e.g. General / SC / ST">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>Mobile Number:</label>
+            <input type="text" id="mob" placeholder="Mobile Number">
+        </div>
+        <div class="col">
+            <label>Email ID:</label>
+            <input type="email" id="email" placeholder="example@gmail.com">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>Nationality:</label>
+            <input type="text" id="nation" value="Indian">
+        </div>
+        <div class="col">
+            <label>Languages Known:</label>
+            <input type="text" id="langs" placeholder="e.g. Bengali, Hindi, English">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>Passport Photo (Optional):</label>
+            <input type="file" id="photoInput" accept="image/*">
+        </div>
+    </div>
+
+    <!-- Address Section -->
+    <div class="section-header">2. ADDRESS DETAILS</div>
+    <div class="row">
+        <div class="col">
+            <label>Village / City:</label>
+            <input type="text" id="vill" placeholder="Village">
+        </div>
+        <div class="col">
+            <label>Post Office (P.O.):</label>
+            <input type="text" id="po" placeholder="Post Office">
+        </div>
+        <div class="col">
+            <label>Police Station (P.S.):</label>
+            <input type="text" id="ps" placeholder="Police Station">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>District:</label>
+            <input type="text" id="dist" placeholder="District">
+        </div>
+        <div class="col">
+            <label>State:</label>
+            <input type="text" id="state" placeholder="State">
+        </div>
+        <div class="col">
+            <label>PIN Code:</label>
+            <input type="text" id="pin" placeholder="PIN Code">
+        </div>
+    </div>
+
+    <!-- Education Section -->
+    <div class="section-header">3. EDUCATIONAL QUALIFICATION</div>
+    
+    <!-- 10th -->
+    <div class="row">
+        <div class="col" style="flex: 1.2;">
+            <label>Exam:</label>
+            <input type="text" id="e1_exam" value="Madhyamik / 10th">
+        </div>
+        <div class="col" style="flex: 1.5;">
+            <label>Board / University:</label>
+            <input type="text" id="e1_board" placeholder="e.g. WBBSE">
+        </div>
+        <div class="col">
+            <label>%:</label>
+            <input type="text" id="e1_per" placeholder="e.g. 70%">
+        </div>
+        <div class="col">
+            <label>Status/Year:</label>
+            <input type="text" id="e1_pass" placeholder="Passed (2019)">
+        </div>
+    </div>
+
+    <!-- 12th -->
+    <div class="row">
+        <div class="col" style="flex: 1.2;">
+            <label>Exam:</label>
+            <input type="text" id="e2_exam" value="Higher Secondary / 12th">
+        </div>
+        <div class="col" style="flex: 1.5;">
+            <label>Board / University:</label>
+            <input type="text" id="e2_board" placeholder="e.g. WBCHSE">
+        </div>
+        <div class="col">
+            <label>%:</label>
+            <input type="text" id="e2_per" placeholder="e.g. 75%">
+        </div>
+        <div class="col">
+            <label>Status/Year:</label>
+            <input type="text" id="e2_pass" placeholder="Passed (2021)">
+        </div>
+    </div>
+
+    <!-- Graduation -->
+    <div class="row">
+        <div class="col" style="flex: 1.2;">
+            <label>Graduation (Optional):</label>
+            <input type="text" id="e3_exam" placeholder="e.g. B.A">
+        </div>
+        <div class="col" style="flex: 1.5;">
+            <label>University (Optional):</label>
+            <input type="text" id="e3_board" placeholder="e.g. Burdwan University">
+        </div>
+        <div class="col">
+            <label>%:</label>
+            <input type="text" id="e3_per" placeholder="Optional">
+        </div>
+        <div class="col">
+            <label>Status/Year:</label>
+            <input type="text" id="e3_pass" placeholder="Passed">
+        </div>
+    </div>
+
+    <!-- Extra Qualification -->
+    <div class="section-header">4. EXTRA QUALIFICATION</div>
+    <div class="row">
+        <div class="col" style="flex: 2;">
+            <label>Course / Trade:</label>
+            <input type="text" id="extraCourse" placeholder="e.g. ITI COPA / Computer Diploma">
+        </div>
+        <div class="col">
+            <label>Duration:</label>
+            <input type="text" id="extraDuration" placeholder="e.g. 1 Year">
+        </div>
+    </div>
+
+    <!-- Experience -->
+    <div class="section-header">5. WORK EXPERIENCE</div>
+    <div class="row">
+        <div class="col">
+            <label>Details:</label>
+            <input type="text" id="expDetail" value="Fresher">
+        </div>
+    </div>
+
+    <!-- Place and Date -->
+    <div class="section-header">6. DECLARATION DETAILS</div>
+    <div class="row">
+        <div class="col">
+            <label>Place:</label>
+            <input type="text" id="declPlace" placeholder="e.g. Village / City">
+        </div>
+        <div class="col">
+            <label>Date:</label>
+            <input type="date" id="declDate">
+        </div>
+    </div>
+
+    <button type="button" class="btn-generate" onclick="generateBioData()">Generate Bio-Data</button>
+    
+    <!-- Direct Download Button -->
+    <a id="downloadBtn" class="btn-download-direct">📥 Click Here to Download Bio-Data (JPG)</a>
+
+    <div id="previewContainer">
+        <p style="font-size: 14px; font-weight: bold; margin: 15px 0 4px 0; color:#2b6cb0;">Preview Below:</p>
+        <p class="note-text">(If download button doesn't start, tap and hold on the image to "Save Image")</p>
+        <img id="bioPreviewImg" alt="Generated Bio-Data Preview">
+    </div>
+</div>
+
+<script>
+let uploadedPhoto = null;
+
+document.getElementById('photoInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            uploadedPhoto = new Image();
+            uploadedPhoto.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+function drawHeadingBox(ctx, title, y) {
+    ctx.fillStyle = "#eef2f7";
+    ctx.fillRect(90, y, 1060, 36);
+    ctx.strokeStyle = "#2b6cb0";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(90, y, 1060, 36);
+
+    ctx.fillStyle = "#2b6cb0";
+    ctx.fillRect(90, y, 6, 36);
+
+    ctx.fillStyle = "#1a365d";
+    ctx.font = "bold 17px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText(title, 115, y + 24);
+}
+
+function generateBioData() {
+    const fn = document.getElementById('fn').value.trim();
+    const mn = document.getElementById('mn').value.trim();
+    const ln = document.getElementById('ln').value.trim();
+    const fullName = [fn, mn, ln].filter(Boolean).join(' ').toUpperCase() || "CANDIDATE NAME";
+
+    const fatName = document.getElementById('fatName').value.trim().toUpperCase();
+    const gender = document.getElementById('gender').value.trim();
+    const religion = document.getElementById('religion').value.trim().toUpperCase();
+    const marital = document.getElementById('marital').value.trim();
+    const mob = document.getElementById('mob').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const caste = document.getElementById('caste').value.trim().toUpperCase();
+    const nation = document.getElementById('nation').value.trim().toUpperCase() || "INDIAN";
+    const langs = document.getElementById('langs').value.trim();
+
+    const dobRaw = document.getElementById('dob').value;
+    let dob = "";
+    if (dobRaw) {
+        const d = dobRaw.split('-');
+        dob = `${d[2]}-${d[1]}-${d[0]}`;
+    }
+
+    const vill = document.getElementById('vill').value.trim();
+    const po = document.getElementById('po').value.trim();
+    const ps = document.getElementById('ps').value.trim();
+    const dist = document.getElementById('dist').value.trim();
+    const state = document.getElementById('state').value.trim();
+    const pin = document.getElementById('pin').value.trim();
+
+    const eduRows = [];
+    eduRows.push([
+        document.getElementById('e1_exam').value.trim(),
+        document.getElementById('e1_board').value.trim(),
+        document.getElementById('e1_per').value.trim(),
+        document.getElementById('e1_pass').value.trim()
+    ]);
+    eduRows.push([
+        document.getElementById('e2_exam').value.trim(),
+        document.getElementById('e2_board').value.trim(),
+        document.getElementById('e2_per').value.trim(),
+        document.getElementById('e2_pass').value.trim()
+    ]);
+
+    const e3_exam = document.getElementById('e3_exam').value.trim();
+    const e3_board = document.getElementById('e3_board').value.trim();
+    if (e3_exam || e3_board) {
+        eduRows.push([
+            e3_exam,
+            e3_board,
+            document.getElementById('e3_per').value.trim(),
+            document.getElementById('e3_pass').value.trim()
+        ]);
+    }
+
+    const extraCourse = document.getElementById('extraCourse').value.trim();
+    const extraDuration = document.getElementById('extraDuration').value.trim();
+    const expDetail = document.getElementById('expDetail').value.trim() || "Fresher";
+    const place = document.getElementById('declPlace').value.trim();
+    const declDateRaw = document.getElementById('declDate').value;
+    let declDate = "";
+    if (declDateRaw) {
+        const d = declDateRaw.split('-');
+        declDate = `${d[2]}-${d[1]}-${d[0]}`;
+    }
+
+    // A4 Standard Canvas (1240 x 1754 px at 150 DPI)
+    const canvas = document.createElement('canvas');
+    canvas.width = 1240;
+    canvas.height = 1754;
+    const ctx = canvas.getContext('2d');
+
+    // Solid clean white background
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Title: BIO-DATA
+    ctx.fillStyle = "#000000";
+    ctx.font = "bold 34px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("BIO-DATA", 620, 80);
+    ctx.beginPath();
+    ctx.moveTo(520, 92);
+    ctx.lineTo(720, 92);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 1. Box Heading: PERSONAL DETAILS
+    let y = 125;
+    drawHeadingBox(ctx, "PERSONAL DETAILS", y);
+
+    // Candidate Name
+    y += 65;
+    ctx.textAlign = "left";
+    ctx.font = "bold 24px Arial";
+    ctx.fillStyle = "#000000";
+    ctx.fillText(fullName, 100, y);
+
+    // Details Grid Left (Added Gender, Religion, Marital Status)
+    y += 36;
+    ctx.font = "16.5px Arial";
+    const leftDetails = [
+        ["Father's Name", fatName],
+        ["Date of Birth", dob],
+        ["Gender", gender],
+        ["Religion", religion],
+        ["Marital Status", marital],
+        ["Mobile Number", mob],
+        ["Email ID", email],
+        ["Caste", caste],
+        ["Nationality", nation],
+        ["Languages Known", langs]
+    ];
+
+    for (let item of leftDetails) {
+        ctx.fillText(item[0], 100, y);
+        ctx.fillText(":", 260, y);
+        ctx.fillText(item[1], 280, y);
+        y += 29;
+    }
+
+    // Photo Box Right
+    const photoX = 990, photoY = 180, photoW = 150, photoH = 185;
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(photoX, photoY, photoW, photoH);
+
+    if (uploadedPhoto && uploadedPhoto.complete) {
+        ctx.drawImage(uploadedPhoto, photoX, photoY, photoW, photoH);
+    } else {
+        ctx.font = "14px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Affix Passport", photoX + photoW/2, photoY + 85);
+        ctx.fillText("Size Photo", photoX + photoW/2, photoY + 110);
+        ctx.textAlign = "left";
+    }
+
+    // 2. Box Heading: ADDRESS DETAILS (Adjusted Y position based on added personal fields)
+    y += 10;
+    drawHeadingBox(ctx, "ADDRESS DETAILS", y);
+
+    y += 55;
+    ctx.font = "16.5px Arial";
+    ctx.fillText("Village", 100, y);
+    ctx.fillText(":", 250, y);
+    ctx.fillText(vill, 270, y);
+    ctx.fillText("Post Office", 660, y);
+    ctx.fillText(":", 800, y);
+    ctx.fillText(po, 820, y);
+
+    y += 30;
+    ctx.fillText("Police Station", 100, y);
+    ctx.fillText(":", 250, y);
+    ctx.fillText(ps, 270, y);
+    ctx.fillText("District", 660, y);
+    ctx.fillText(":", 800, y);
+    ctx.fillText(dist, 820, y);
+
+    y += 30;
+    ctx.fillText("State", 100, y);
+    ctx.fillText(":", 250, y);
+    ctx.fillText(state, 270, y);
+    ctx.fillText("PIN Code", 660, y);
+    ctx.fillText(":", 800, y);
+    ctx.fillText(pin, 820, y);
+
+    // 3. Box Heading: EDUCATIONAL QUALIFICATION
+    y += 45;
+    drawHeadingBox(ctx, "EDUCATIONAL QUALIFICATION", y);
+
+    y += 45;
+    const colX = [90, 420, 800, 990, 1150];
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(colX[0], y, 1060, 36);
+    ctx.strokeRect(colX[0], y, 1060, 36);
+
+    ctx.fillStyle = "#000";
+    ctx.font = "bold 15px Arial";
+    ctx.fillText("Examination", 105, y + 23);
+    ctx.fillText("Board / University", 435, y + 23);
+    ctx.fillText("Marks (%)", 815, y + 23);
+    ctx.fillText("Status / Year", 1005, y + 23);
+
+    for (let c = 1; c < colX.length - 1; c++) {
+        ctx.beginPath();
+        ctx.moveTo(colX[c], y);
+        ctx.lineTo(colX[c], y + 36);
+        ctx.stroke();
+    }
+
+    y += 36;
+    ctx.font = "15px Arial";
+    for (let r = 0; r < eduRows.length; r++) {
+        ctx.strokeRect(colX[0], y, 1060, 36);
+        ctx.fillText(eduRows[r][0], 105, y + 23);
+        ctx.fillText(eduRows[r][1], 435, y + 23);
+        ctx.fillText(eduRows[r][2], 815, y + 23);
+        ctx.fillText(eduRows[r][3], 1005, y + 23);
+
+        for (let c = 1; c < colX.length - 1; c++) {
+            ctx.beginPath();
+            ctx.moveTo(colX[c], y);
+            ctx.lineTo(colX[c], y + 36);
+            ctx.stroke();
+        }
+        y += 36;
+    }
+
+    // 4. Box Heading: EXTRA QUALIFICATION
+    if (extraCourse) {
+        y += 25;
+        drawHeadingBox(ctx, "EXTRA QUALIFICATION", y);
+        y += 55;
+        ctx.font = "16.5px Arial";
+        ctx.fillText("Course / Trade", 100, y);
+        ctx.fillText(":", 250, y);
+        ctx.fillText(extraCourse, 270, y);
+        y += 30;
+        ctx.fillText("Duration", 100, y);
+        ctx.fillText(":", 250, y);
+        ctx.fillText(extraDuration, 270, y);
+    }
+
+    // 5. Box Heading: WORK EXPERIENCE
+    y += 25;
+    drawHeadingBox(ctx, "WORK EXPERIENCE", y);
+    y += 55;
+    ctx.font = "16.5px Arial";
+    ctx.fillText("Experience Details", 100, y);
+    ctx.fillText(":", 270, y);
+    ctx.fillText(expDetail, 290, y);
+
+    // Declaration
+    y += 55;
+    ctx.font = "bold 16px Arial";
+    ctx.fillText("DECLARATION", 100, y);
+    y += 26;
+    ctx.font = "15px Arial";
+    ctx.fillText("I hereby declare that all the statements made in this Bio-Data are true, complete, and", 100, y);
+    y += 22;
+    ctx.fillText("correct to the best of my knowledge and belief.", 100, y);
+
+    // Footer: Place, Date & Signature
+    y += 80;
+    ctx.font = "bold 16px Arial";
+    ctx.fillText("Place :  " + place, 100, y);
+    y += 28;
+    ctx.fillText("Date  :  " + declDate, 100, y);
+
+    // Signature Line
+    ctx.beginPath();
+    ctx.moveTo(900, y);
+    ctx.lineTo(1120, y);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.font = "15px Arial";
+    ctx.fillText("Signature of Candidate", 920, y + 24);
+
+    // Base64 Data URL — Direct & 100% Offline download compatible
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+    const fileName = (fullName.replace(/\s+/g, '_') || "My") + "_BioData.jpg";
+
+    const dlBtn = document.getElementById('downloadBtn');
+    dlBtn.href = dataUrl;
+    dlBtn.download = fileName;
+    dlBtn.style.display = 'block';
+
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImg = document.getElementById('bioPreviewImg');
+    previewImg.src = dataUrl;
+    previewContainer.style.display = 'block';
+
+    dlBtn.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>

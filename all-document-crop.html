@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Doc Studio - HD Pro Studio</title>
+    <style>
+        :root {
+            --bg-color: #0b111e;
+            --card-bg: #151d30;
+            --primary-blue: #007bff;
+            --accent-cyan: #00e5ff;
+            --accent-purple: #8a2be2;
+            --accent-green: #00c853;
+            --text-color: #ffffff;
+            --text-muted: #8899a6;
+            --border-color: #24344d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 2px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            color: #4da6ff;
+            font-weight: 700;
+        }
+
+        .badge-offline {
+            background: rgba(0, 230, 153, 0.1);
+            color: #00e699;
+            border: 1px solid #00e699;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .type-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .type-btn {
+            flex: 1;
+            padding: 8px;
+            background: #111a2e;
+            border: 1px solid #2b3a54;
+            color: #b0c0d6;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .type-btn.active {
+            background: #007bff;
+            border-color: #00e5ff;
+            color: #fff;
+        }
+
+        .tab-group {
+            display: flex;
+            background: #0d1527;
+            border-radius: 8px;
+            padding: 4px;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 9px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 12px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(90deg, #0066ff, #00a2ff);
+        }
+
+        .upload-box {
+            border: 2px dashed #3a4b68;
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            background: #111a2e;
+        }
+
+        .upload-box svg {
+            width: 30px;
+            height: 30px;
+            fill: #738ba8;
+            margin-bottom: 4px;
+        }
+
+        .upload-box p {
+            font-size: 13px;
+            font-weight: 600;
+            color: #d1d8e0;
+        }
+
+        .button-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-gray { background: #2f3c53; }
+        .btn-cyan { background: #00bcd4; color: #000; font-weight: 700; }
+
+        .btn-purple {
+            background: linear-gradient(90deg, #7928ca, #b800e6);
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .sliders-container {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+            background: #0d1527;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #1c283d;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #b0c0d6;
+        }
+
+        .slider-row label {
+            width: 85px;
+            font-weight: 600;
+        }
+
+        .slider-row input[type="range"] {
+            flex: 1;
+            margin: 0 10px;
+            accent-color: #00a2ff;
+            cursor: pointer;
+        }
+
+        .slider-val {
+            width: 35px;
+            text-align: right;
+            font-family: monospace;
+            color: #00e5ff;
+        }
+
+        .editor-container {
+            width: 100%;
+            background: #090e17;
+            border-radius: 8px;
+            position: relative;
+            min-height: 240px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border: 1px solid #1f2b40;
+            touch-action: none;
+        }
+
+        #cropCanvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            image-rendering: -webkit-optimize-contrast;
+        }
+
+        .editor-hint {
+            position: absolute;
+            color: #6b7d96;
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        .bottom-hint {
+            text-align: center;
+            font-size: 11px;
+            color: #798da3;
+            margin-top: 10px;
+        }
+
+        .a4-preview-wrapper {
+            width: 100%;
+            background: #2a3342;
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #a4PreviewCanvas {
+            background: #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            border-radius: 4px;
+            touch-action: none;
+            cursor: grab;
+            max-width: 100%;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .btn-preset {
+            background: #1b263b;
+            color: #61b5ff;
+            border: 1px solid #2a3b59;
+            padding: 8px;
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-preset.active {
+            background: #007bff;
+            color: #ffffff;
+            border-color: #00e5ff;
+        }
+
+        .export-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+            background: #0d1527;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #1c283d;
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .control-row label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #b0c0d6;
+            width: 120px;
+        }
+
+        .input-group {
+            display: flex;
+            flex: 1;
+            gap: 6px;
+        }
+
+        .input-text {
+            flex: 1;
+            background: #151d30;
+            border: 1px solid #2b3a54;
+            color: #fff;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .select-box {
+            background: #151d30;
+            border: 1px solid #2b3a54;
+            color: #00e5ff;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+            font-weight: bold;
+        }
+
+        .btn-download-jpg {
+            background: linear-gradient(90deg, #ff8c00, #ff5100);
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .btn-download-pdf {
+            background: linear-gradient(90deg, #00c853, #009624);
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        #a4FullCanvas {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Smart Doc Studio</h1>
+        <span class="badge-offline">100% Offline</span>
+    </div>
+
+    <!-- 1. Document Mode Selection -->
+    <div class="card">
+        <div class="section-title">1. DOCUMENT TYPE & SIDE SELECTION</div>
+        <div class="type-selector">
+            <button class="type-btn active" id="btnModeCard" onclick="switchDocMode('card')">🪪 ID Card Mode</button>
+            <button class="type-btn" id="btnModeCert" onclick="switchDocMode('cert')">📜 Full Certificate Mode</button>
+        </div>
+
+        <div class="tab-group" id="cardTabs">
+            <button class="tab-btn active" id="btnSideFront" onclick="switchSide('front')">Front Side</button>
+            <button class="tab-btn" id="btnSideBack" onclick="switchSide('back')">Back Side</button>
+        </div>
+
+        <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+            <svg viewBox="0 0 24 24"><path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg>
+            <p id="uploadLabel">Click to Select Photo</p>
+        </div>
+    </div>
+
+    <!-- 2. Crop & Perspective -->
+    <div class="card">
+        <div class="section-title" id="cropSectionTitle">2. CROP & ENHANCE</div>
+
+        <div class="button-grid-2">
+            <button class="btn btn-gray" onclick="rotateImage()">🔄 Rotate 90°</button>
+            <button class="btn btn-cyan" onclick="resetCorners()">🎯 Reset Corners</button>
+        </div>
+
+        <div class="sliders-container" id="adjustPanel">
+            <div class="slider-row">
+                <label>Brightness</label>
+                <input type="range" id="sliderBrightness" min="50" max="150" value="100" oninput="updateFilters()">
+                <span class="slider-val" id="valBrightness">100%</span>
+            </div>
+            <div class="slider-row">
+                <label>Contrast</label>
+                <input type="range" id="sliderContrast" min="50" max="200" value="100" oninput="updateFilters()">
+                <span class="slider-val" id="valContrast">100%</span>
+            </div>
+            <div class="slider-row">
+                <label>Exposure</label>
+                <input type="range" id="sliderExposure" min="-50" max="50" value="0" oninput="updateFilters()">
+                <span class="slider-val" id="valExposure">0</span>
+            </div>
+            <div class="slider-row">
+                <label>Sharpness</label>
+                <input type="range" id="sliderSharpness" min="0" max="5" value="0" step="1" oninput="updateFilters()">
+                <span class="slider-val" id="valSharpness">0</span>
+            </div>
+        </div>
+
+        <button class="btn btn-purple" id="btnProcessAction" onclick="straightenAndPlace()">✨ Straighten & Place onto A4</button>
+
+        <div class="editor-container" id="editorContainer">
+            <span class="editor-hint" id="editorPlaceholder">Upload document photo</span>
+            <canvas id="cropCanvas"></canvas>
+        </div>
+
+        <p class="bottom-hint">Drag the 4 corner rings to match document boundaries.</p>
+    </div>
+
+    <!-- 3. Interactive Page Preview -->
+    <div class="card" id="a4CardSection">
+        <div class="section-title" id="previewSectionTitle">3. PAGE PREVIEW & ARRANGEMENT</div>
+
+        <div class="preset-grid" id="layoutButtons">
+            <button class="btn-preset" onclick="applyPresetLayout('top-bottom')">↕️ Top - Bottom Layout</button>
+            <button class="btn-preset" onclick="applyPresetLayout('side-by-side')">↔ Side By Side Layout</button>
+        </div>
+
+        <div class="preset-grid" id="certPageModeButtons" style="display: none;">
+            <button class="btn-preset active" id="btnCertA4" onclick="setCertPageMode('a4')">📄 A4 Page Mode</button>
+            <button class="btn-preset" id="btnCertExact" onclick="setCertPageMode('exact')">📐 Same Doc Size Mode</button>
+        </div>
+
+        <div class="a4-preview-wrapper">
+            <canvas id="a4PreviewCanvas" width="595" height="842"></canvas>
+        </div>
+        <p class="bottom-hint" id="previewHint">Freely drag documents on the page to set placement.</p>
+    </div>
+
+    <!-- 4. Export & Download Controls -->
+    <div class="card">
+        <div class="section-title">4. TARGET FILE SIZE & DOWNLOAD</div>
+
+        <div class="export-controls">
+            <div class="control-row">
+                <label>Target File Size</label>
+                <div class="input-group">
+                    <input type="number" id="targetSizeInput" class="input-text" placeholder="e.g. 200, 300, 1.5">
+                    <select id="sizeUnitSelect" class="select-box">
+                        <option value="KB">KB</option>
+                        <option value="MB" selected>MB</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <label>Print Resolution</label>
+                <select id="dpiSelect" class="select-box" style="flex:1;">
+                    <option value="300" selected>300 DPI (Ultra Print - 2480 × 3508)</option>
+                    <option value="200">200 DPI (Standard Print - 1654 × 2338)</option>
+                    <option value="150">150 DPI (Web & Online Upload - 1240 × 1754)</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="btn-download-jpg" id="btnDownloadJpg" onclick="downloadA4JPG()">🖼️ Download Page (JPG)</button>
+        <button class="btn-download-pdf" id="btnDownloadPdf" onclick="downloadA4PDF()">📄 Download Page (PDF)</button>
+    </div>
+</div>
+
+<canvas id="a4FullCanvas" width="2480" height="3508"></canvas>
+
+<script>
+    let docMode = 'card';
+    let certPageMode = 'a4'; // 'a4' or 'exact'
+    let currentSide = 'front';
+    const sidesData = {
+        front: {
+            img: null, corners: [], rotation: 0,
+            filters: { brightness: 100, contrast: 100, exposure: 0, sharpness: 0 },
+            processedCanvas: null, pos: { x: 50, y: 80, w: 240, h: 152 }
+        },
+        back: {
+            img: null, corners: [], rotation: 0,
+            filters: { brightness: 100, contrast: 100, exposure: 0, sharpness: 0 },
+            processedCanvas: null, pos: { x: 50, y: 260, w: 240, h: 152 }
+        }
+    };
+
+    const canvas = document.getElementById('cropCanvas');
+    const ctx = canvas.getContext('2d');
+    const a4Preview = document.getElementById('a4PreviewCanvas');
+    const prevCtx = a4Preview.getContext('2d');
+    const a4FullCanvas = document.getElementById('a4FullCanvas');
+    const fullCtx = a4FullCanvas.getContext('2d');
+
+    let draggingDotIndex = -1;
+    let draggingCardSide = null;
+    let dragOffset = { x: 0, y: 0 };
+    const touchRadius = 36;
+
+    function switchDocMode(mode) {
+        docMode = mode;
+        document.getElementById('btnModeCard').classList.toggle('active', mode === 'card');
+        document.getElementById('btnModeCert').classList.toggle('active', mode === 'cert');
+
+        const cardTabs = document.getElementById('cardTabs');
+        const layoutButtons = document.getElementById('layoutButtons');
+        const certPageModeButtons = document.getElementById('certPageModeButtons');
+        const actionBtn = document.getElementById('btnProcessAction');
+
+        if (mode === 'cert') {
+            cardTabs.style.display = 'none';
+            layoutButtons.style.display = 'none';
+            certPageModeButtons.style.display = 'grid';
+            currentSide = 'front';
+            document.getElementById('uploadLabel').innerText = 'Click to Select Certificate Photo';
+            actionBtn.innerText = certPageMode === 'a4'
+                ? '✨ Straighten & Place onto A4'
+                : '✨ Straighten & Keep Same Doc Size';
+        } else {
+            cardTabs.style.display = 'flex';
+            layoutButtons.style.display = 'grid';
+            certPageModeButtons.style.display = 'none';
+            document.getElementById('uploadLabel').innerText = `Click to Select ${currentSide.toUpperCase()} Photo`;
+            actionBtn.innerText = '✨ Straighten & Place onto A4';
+        }
+        renderCropView();
+        renderA4Preview();
+    }
+
+    function setCertPageMode(pMode) {
+        certPageMode = pMode;
+        document.getElementById('btnCertA4').classList.toggle('active', pMode === 'a4');
+        document.getElementById('btnCertExact').classList.toggle('active', pMode === 'exact');
+        document.getElementById('btnProcessAction').innerText = pMode === 'a4'
+            ? '✨ Straighten & Place onto A4'
+            : '✨ Straighten & Keep Same Doc Size';
+
+        if (sidesData.front.processedCanvas) {
+            straightenAndPlace();
+        } else {
+            renderA4Preview();
+        }
+    }
+
+    function switchSide(side) {
+        currentSide = side;
+        document.getElementById('btnSideFront').classList.toggle('active', side === 'front');
+        document.getElementById('btnSideBack').classList.toggle('active', side === 'back');
+        document.getElementById('cropSectionTitle').innerText = `2. CROP & ENHANCE: ${side.toUpperCase()} SIDE`;
+        document.getElementById('uploadLabel').innerText = `Click to Select ${side.toUpperCase()} Photo`;
+
+        const data = sidesData[currentSide];
+        const adjustPanel = document.getElementById('adjustPanel');
+        if (data.img) {
+            adjustPanel.style.display = 'flex';
+            syncSlidersToState();
+        } else {
+            adjustPanel.style.display = 'none';
+        }
+        renderCropView();
+    }
+
+    function syncSlidersToState() {
+        const f = sidesData[currentSide].filters;
+        document.getElementById('sliderBrightness').value = f.brightness;
+        document.getElementById('valBrightness').innerText = f.brightness + '%';
+        document.getElementById('sliderContrast').value = f.contrast;
+        document.getElementById('valContrast').innerText = f.contrast + '%';
+        document.getElementById('sliderExposure').value = f.exposure;
+        document.getElementById('valExposure').innerText = f.exposure;
+        document.getElementById('sliderSharpness').value = f.sharpness;
+        document.getElementById('valSharpness').innerText = f.sharpness;
+    }
+
+    function updateFilters() {
+        const b = parseInt(document.getElementById('sliderBrightness').value);
+        const c = parseInt(document.getElementById('sliderContrast').value);
+        const e = parseInt(document.getElementById('sliderExposure').value);
+        const s = parseInt(document.getElementById('sliderSharpness').value);
+
+        document.getElementById('valBrightness').innerText = b + '%';
+        document.getElementById('valContrast').innerText = c + '%';
+        document.getElementById('valExposure').innerText = e;
+        document.getElementById('valSharpness').innerText = s;
+
+        sidesData[currentSide].filters = { brightness: b, contrast: c, exposure: e, sharpness: s };
+        drawCropScreen();
+    }
+
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                sidesData[currentSide].img = img;
+                sidesData[currentSide].rotation = 0;
+                setupCanvasDimensions();
+                resetCorners();
+                document.getElementById('editorPlaceholder').style.display = 'none';
+                document.getElementById('adjustPanel').style.display = 'flex';
+                syncSlidersToState();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+    }
+
+    function setupCanvasDimensions() {
+        const data = sidesData[currentSide];
+        if (!data.img) return;
+
+        const containerWidth = document.getElementById('editorContainer').clientWidth || 420;
+        let imgW = data.img.width;
+        let imgH = data.img.height;
+
+        if (data.rotation % 180 !== 0) {
+            [imgW, imgH] = [imgH, imgW];
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const displayH = Math.round((containerWidth * imgH) / imgW);
+
+        canvas.style.width = containerWidth + 'px';
+        canvas.style.height = displayH + 'px';
+        canvas.width = Math.round(containerWidth * dpr);
+        canvas.height = Math.round(displayH * dpr);
+    }
+
+    function resetCorners() {
+        const data = sidesData[currentSide];
+        if (!data.img) return;
+
+        setupCanvasDimensions();
+        const w = canvas.width;
+        const h = canvas.height;
+        const padX = w * 0.06;
+        const padY = h * 0.06;
+
+        data.corners = [
+            { x: padX, y: padY },
+            { x: w - padX, y: padY },
+            { x: w - padX, y: h - padY },
+            { x: padX, y: h - padY }
+        ];
+
+        drawCropScreen();
+    }
+
+    function rotateImage() {
+        const data = sidesData[currentSide];
+        if (!data.img) return;
+        data.rotation = (data.rotation + 90) % 360;
+        resetCorners();
+    }
+
+    function renderCropView() {
+        const data = sidesData[currentSide];
+        if (!data.img) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            document.getElementById('editorPlaceholder').style.display = 'block';
+            return;
+        }
+        document.getElementById('editorPlaceholder').style.display = 'none';
+        setupCanvasDimensions();
+        drawCropScreen();
+    }
+
+    function drawCropScreen() {
+        const data = sidesData[currentSide];
+        if (!data.img) return;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        const f = data.filters;
+        const totalBrightness = Math.max(0, f.brightness + f.exposure);
+        ctx.filter = `brightness(${totalBrightness}%) contrast(${f.contrast}%)`;
+
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate((data.rotation * Math.PI) / 180);
+
+        let dw = canvas.width;
+        let dh = canvas.height;
+        if (data.rotation % 180 !== 0) {
+            dw = canvas.height;
+            dh = canvas.width;
+        }
+        ctx.drawImage(data.img, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+        ctx.filter = 'none';
+
+        const uiScale = canvas.width / (canvas.clientWidth || canvas.width);
+
+        ctx.beginPath();
+        ctx.moveTo(data.corners[0].x, data.corners[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(data.corners[i].x, data.corners[i].y);
+        ctx.closePath();
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 2.8 * uiScale;
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.10)';
+        ctx.fill();
+
+        data.corners.forEach((pt) => {
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 10.5 * uiScale, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 20, 35, 0.75)';
+            ctx.fill();
+            ctx.strokeStyle = '#00e5ff';
+            ctx.lineWidth = 3.0 * uiScale;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 3.2 * uiScale, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+        });
+    }
+
+    function getPointerPos(e, targetElement) {
+        const rect = targetElement.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const scaleX = targetElement.width / rect.width;
+        const scaleY = targetElement.height / rect.height;
+        return {
+            x: (clientX - rect.left) * scaleX,
+            y: (clientY - rect.top) * scaleY
+        };
+    }
+
+    function onCropPointerDown(e) {
+        const data = sidesData[currentSide];
+        if (!data.img) return;
+        const pos = getPointerPos(e, canvas);
+        const uiScale = canvas.width / (canvas.clientWidth || canvas.width);
+        const hitRadius = touchRadius * uiScale;
+
+        for (let i = 0; i < data.corners.length; i++) {
+            const c = data.corners[i];
+            if (Math.hypot(c.x - pos.x, c.y - pos.y) < hitRadius) {
+                draggingDotIndex = i;
+                e.preventDefault();
+                break;
+            }
+        }
+    }
+
+    function onCropPointerMove(e) {
+        if (draggingDotIndex === -1) return;
+        const pos = getPointerPos(e, canvas);
+        const data = sidesData[currentSide];
+
+        data.corners[draggingDotIndex].x = Math.max(0, Math.min(canvas.width, pos.x));
+        data.corners[draggingDotIndex].y = Math.max(0, Math.min(canvas.height, pos.y));
+
+        drawCropScreen();
+        e.preventDefault();
+    }
+
+    function onCropPointerUp() { draggingDotIndex = -1; }
+
+    canvas.addEventListener('mousedown', onCropPointerDown);
+    window.addEventListener('mousemove', onCropPointerMove);
+    window.addEventListener('mouseup', onCropPointerUp);
+    canvas.addEventListener('touchstart', onCropPointerDown, { passive: false });
+    window.addEventListener('touchmove', onCropPointerMove, { passive: false });
+    window.addEventListener('touchend', onCropPointerUp);
+
+    function applySharpen(context, w, h, strength) {
+        if (strength <= 0) return;
+        const weights = [
+             0, -1 * strength, 0,
+            -1 * strength, 4 * strength + 1, -1 * strength,
+             0, -1 * strength, 0
+        ];
+        const imgData = context.getImageData(0, 0, w, h);
+        const src = imgData.data;
+        const output = context.createImageData(w, h);
+        const dst = output.data;
+
+        for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+                const dstOff = (y * w + x) * 4;
+                let r = 0, g = 0, b = 0;
+                for (let cy = 0; cy < 3; cy++) {
+                    for (let cx = 0; cx < 3; cx++) {
+                        const scy = y + cy - 1;
+                        const scx = x + cx - 1;
+                        const srcOff = (scy * w + scx) * 4;
+                        const wt = weights[cy * 3 + cx];
+                        r += src[srcOff] * wt;
+                        g += src[srcOff + 1] * wt;
+                        b += src[srcOff + 2] * wt;
+                    }
+                }
+                dst[dstOff] = Math.min(255, Math.max(0, r));
+                dst[dstOff + 1] = Math.min(255, Math.max(0, g));
+                dst[dstOff + 2] = Math.min(255, Math.max(0, b));
+                dst[dstOff + 3] = src[dstOff + 3];
+            }
+        }
+        context.putImageData(output, 0, 0);
+    }
+
+    function warpPerspective(srcCanvas, pts, outW, outH) {
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const oCtx = outCanvas.getContext('2d');
+
+        function getTransform(src, dst) {
+            let a = [], b = [];
+            for (let i = 0; i < 4; i++) {
+                a.push([src[i].x, src[i].y, 1, 0, 0, 0, -src[i].x * dst[i].x, -src[i].y * dst[i].x]);
+                a.push([0, 0, 0, src[i].x, src[i].y, 1, -src[i].x * dst[i].y, -src[i].y * dst[i].y]);
+                b.push(dst[i].x);
+                b.push(dst[i].y);
+            }
+            let n = 8;
+            for (let i = 0; i < n; i++) {
+                let maxRow = i;
+                for (let k = i + 1; k < n; k++) {
+                    if (Math.abs(a[k][i]) > Math.abs(a[maxRow][i])) maxRow = k;
+                }
+                [a[i], a[maxRow]] = [a[maxRow], a[i]];
+                [b[i], b[maxRow]] = [b[maxRow], b[i]];
+
+                for (let k = i + 1; k < n; k++) {
+                    let c = -a[k][i] / a[i][i];
+                    for (let j = i; j < n; j++) {
+                        if (i === j) a[k][j] = 0;
+                        else a[k][j] += c * a[i][j];
+                    }
+                    b[k] += c * b[i];
+                }
+            }
+            let x = new Array(8);
+            for (let i = n - 1; i >= 0; i--) {
+                let sum = 0;
+                for (let j = i + 1; j < n; j++) sum += a[i][j] * x[j];
+                x[i] = (b[i] - sum) / a[i][i];
+            }
+            return [x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], 1];
+        }
+
+        const dst = [
+            { x: 0, y: 0 },
+            { x: outW, y: 0 },
+            { x: outW, y: outH },
+            { x: 0, y: outH }
+        ];
+
+        const H_inv = getTransform(dst, pts);
+        const srcCtx = srcCanvas.getContext('2d');
+        const srcData = srcCtx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
+        const dstData = oCtx.createImageData(outW, outH);
+        const sPixels = srcData.data;
+        const dPixels = dstData.data;
+        const sW = srcCanvas.width;
+        const sH = srcCanvas.height;
+
+        for (let y = 0; y < outH; y++) {
+            for (let x = 0; x < outW; x++) {
+                let denom = H_inv[6] * x + H_inv[7] * y + 1;
+                let sx = (H_inv[0] * x + H_inv[1] * y + H_inv[2]) / denom;
+                let sy = (H_inv[3] * x + H_inv[4] * y + H_inv[5]) / denom;
+
+                let ix = Math.floor(sx);
+                let iy = Math.floor(sy);
+
+                if (ix >= 0 && ix < sW && iy >= 0 && iy < sH) {
+                    let sIdx = (iy * sW + ix) * 4;
+                    let dIdx = (y * outW + x) * 4;
+                    dPixels[dIdx]     = sPixels[sIdx];
+                    dPixels[dIdx + 1] = sPixels[sIdx + 1];
+                    dPixels[dIdx + 2] = sPixels[sIdx + 2];
+                    dPixels[dIdx + 3] = 255;
+                }
+            }
+        }
+        oCtx.putImageData(dstData, 0, 0);
+        return outCanvas;
+    }
+
+    function computeCroppedDocDimensions(nativeCorners) {
+        const topW = Math.hypot(nativeCorners[1].x - nativeCorners[0].x, nativeCorners[1].y - nativeCorners[0].y);
+        const botW = Math.hypot(nativeCorners[2].x - nativeCorners[3].x, nativeCorners[2].y - nativeCorners[3].y);
+        const leftH = Math.hypot(nativeCorners[3].x - nativeCorners[0].x, nativeCorners[3].y - nativeCorners[0].y);
+        const rightH = Math.hypot(nativeCorners[2].x - nativeCorners[1].x, nativeCorners[2].y - nativeCorners[1].y);
+
+        const rawW = Math.max(200, Math.round((topW + botW) / 2));
+        const rawH = Math.max(200, Math.round((leftH + rightH) / 2));
+        const maxDim = 2400;
+        const scale = Math.min(1, maxDim / Math.max(rawW, rawH));
+
+        return {
+            w: Math.max(200, Math.round(rawW * (scale === 1 ? Math.min(1.5, maxDim / Math.max(rawW, rawH)) : scale))),
+            h: Math.max(200, Math.round(rawH * (scale === 1 ? Math.min(1.5, maxDim / Math.max(rawW, rawH)) : scale)))
+        };
+    }
+
+    // Compute exact FHD dimensions preserving the cropped document's true aspect ratio (ID Card Mode)
+    function computeFhdCardDimensions(nativeCorners) {
+        const topW = Math.hypot(nativeCorners[1].x - nativeCorners[0].x, nativeCorners[1].y - nativeCorners[0].y);
+        const botW = Math.hypot(nativeCorners[2].x - nativeCorners[3].x, nativeCorners[2].y - nativeCorners[3].y);
+        const leftH = Math.hypot(nativeCorners[3].x - nativeCorners[0].x, nativeCorners[3].y - nativeCorners[0].y);
+        const rightH = Math.hypot(nativeCorners[2].x - nativeCorners[1].x, nativeCorners[2].y - nativeCorners[1].y);
+
+        const quadW = Math.max(50, (topW + botW) / 2);
+        const quadH = Math.max(50, (leftH + rightH) / 2);
+        const ratio = quadW / quadH;
+
+        // Target FHD crispness (~1920px on the longer edge) without distorting aspect ratio
+        const targetLongEdge = 1920;
+        let outW, outH;
+        if (ratio >= 1) {
+            outW = targetLongEdge;
+            outH = Math.max(120, Math.round(targetLongEdge / ratio));
+        } else {
+            outH = targetLongEdge;
+            outW = Math.max(120, Math.round(targetLongEdge * ratio));
+        }
+        return { w: outW, h: outH, ratio: ratio };
+    }
+
+    // Compute A4 preview box size preserving exact aspect ratio without stretching
+    function fitCardInBox(ratio, maxBoxW, maxBoxH) {
+        let w = maxBoxW;
+        let h = Math.round(w / ratio);
+        if (h > maxBoxH) {
+            h = maxBoxH;
+            w = Math.round(h * ratio);
+        }
+        return { w: Math.max(40, w), h: Math.max(40, h) };
+    }
+
+    function straightenAndPlace() {
+        const data = sidesData[currentSide];
+        if (!data.img) return;
+
+        let nativeW = data.img.width;
+        let nativeH = data.img.height;
+        if (data.rotation % 180 !== 0) {
+            [nativeW, nativeH] = [nativeH, nativeW];
+        }
+
+        const scaleX = nativeW / canvas.width;
+        const scaleY = nativeH / canvas.height;
+        const nativeCorners = data.corners.map(c => ({
+            x: c.x * scaleX,
+            y: c.y * scaleY
+        }));
+
+        let targetW = 1500;
+        let targetH = 945;
+        let cardDims = null;
+
+        if (docMode === 'cert') {
+            if (certPageMode === 'exact') {
+                const exactDims = computeCroppedDocDimensions(nativeCorners);
+                targetW = exactDims.w;
+                targetH = exactDims.h;
+            } else {
+                targetW = 2100;
+                targetH = 2970;
+            }
+        } else {
+            cardDims = computeFhdCardDimensions(nativeCorners);
+            targetW = cardDims.w;
+            targetH = cardDims.h;
+        }
+
+        const fullNativeCanvas = document.createElement('canvas');
+        fullNativeCanvas.width = nativeW;
+        fullNativeCanvas.height = nativeH;
+        const fnCtx = fullNativeCanvas.getContext('2d');
+        fnCtx.imageSmoothingEnabled = true;
+        fnCtx.imageSmoothingQuality = 'high';
+
+        const f = data.filters;
+        const totalBrightness = Math.max(0, f.brightness + f.exposure);
+        fnCtx.filter = `brightness(${totalBrightness}%) contrast(${f.contrast}%)`;
+
+        fnCtx.save();
+        fnCtx.translate(nativeW / 2, nativeH / 2);
+        fnCtx.rotate((data.rotation * Math.PI) / 180);
+
+        let origW = data.img.width;
+        let origH = data.img.height;
+        fnCtx.drawImage(data.img, -origW / 2, -origH / 2, origW, origH);
+        fnCtx.restore();
+        fnCtx.filter = 'none';
+
+        const warped = warpPerspective(fullNativeCanvas, nativeCorners, targetW, targetH);
+
+        if (f.sharpness > 0) {
+            applySharpen(warped.getContext('2d'), targetW, targetH, f.sharpness * 0.25);
+        }
+
+        data.processedCanvas = warped;
+
+        if (docMode === 'cert') {
+            if (certPageMode === 'exact') {
+                const docRatio = targetW / targetH;
+                const maxPreviewW = 540;
+                const maxPreviewH = 760;
+                let pW = maxPreviewW;
+                let pH = Math.round(pW / docRatio);
+                if (pH > maxPreviewH) {
+                    pH = maxPreviewH;
+                    pW = Math.round(pH * docRatio);
+                }
+                a4Preview.width = Math.max(240, pW + 30);
+                a4Preview.height = Math.max(240, pH + 30);
+                data.pos.w = pW;
+                data.pos.h = pH;
+                data.pos.x = Math.round((a4Preview.width - pW) / 2);
+                data.pos.y = Math.round((a4Preview.height - pH) / 2);
+            } else {
+                a4Preview.width = 595;
+                a4Preview.height = 842;
+                data.pos.w = 515;
+                data.pos.h = 728;
+                data.pos.x = (a4Preview.width - data.pos.w) / 2;
+                data.pos.y = (a4Preview.height - data.pos.h) / 2;
+            }
+            sidesData.back.processedCanvas = null;
+        } else {
+            a4Preview.width = 595;
+            a4Preview.height = 842;
+            const boxSize = fitCardInBox(cardDims.ratio, 260, 290);
+            data.pos.w = boxSize.w;
+            data.pos.h = boxSize.h;
+            if (currentSide === 'front') {
+                data.pos.x = Math.round((a4Preview.width - data.pos.w) / 2);
+                data.pos.y = 70;
+            } else {
+                data.pos.x = Math.round((a4Preview.width - data.pos.w) / 2);
+                data.pos.y = Math.min(a4Preview.height - data.pos.h - 40, 410);
+            }
+        }
+
+        renderA4Preview();
+        document.getElementById('a4CardSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderA4Preview() {
+        prevCtx.fillStyle = '#ffffff';
+        prevCtx.fillRect(0, 0, a4Preview.width, a4Preview.height);
+        prevCtx.imageSmoothingEnabled = true;
+        prevCtx.imageSmoothingQuality = 'high';
+
+        const isExactCert = (docMode === 'cert' && certPageMode === 'exact');
+        document.getElementById('previewSectionTitle').innerText = isExactCert
+            ? '3. SAME DOCUMENT SIZE PREVIEW & ARRANGEMENT'
+            : '3. A4 PAGE PREVIEW & ARRANGEMENT';
+        document.getElementById('previewHint').innerText = isExactCert
+            ? 'Preview matches your cropped document ratio without stretching onto A4.'
+            : 'Freely drag documents on the A4 page to set placement.';
+        document.getElementById('btnDownloadJpg').innerText = isExactCert
+            ? '🖼️ Download Document (JPG)'
+            : '🖼️ Download A4 Page (JPG)';
+        document.getElementById('btnDownloadPdf').innerText = isExactCert
+            ? '📄 Download Document (PDF)'
+            : '📄 Download A4 Page (PDF)';
+
+        if (!sidesData.front.processedCanvas && !sidesData.back.processedCanvas) {
+            prevCtx.fillStyle = '#b0bec5';
+            prevCtx.font = '16px sans-serif';
+            prevCtx.textAlign = 'center';
+            prevCtx.fillText('Documents will appear here after processing', a4Preview.width / 2, a4Preview.height / 2 - 10);
+            prevCtx.fillText('Click the purple button above to generate', a4Preview.width / 2, a4Preview.height / 2 + 15);
+            return;
+        }
+
+        if (sidesData.front.processedCanvas) {
+            const p = sidesData.front.pos;
+            prevCtx.drawImage(sidesData.front.processedCanvas, p.x, p.y, p.w, p.h);
+            prevCtx.strokeStyle = '#2979ff';
+            prevCtx.lineWidth = 2;
+            prevCtx.strokeRect(p.x, p.y, p.w, p.h);
+        }
+
+        if (docMode === 'card' && sidesData.back.processedCanvas) {
+            const p = sidesData.back.pos;
+            prevCtx.drawImage(sidesData.back.processedCanvas, p.x, p.y, p.w, p.h);
+            prevCtx.strokeStyle = '#00c853';
+            prevCtx.lineWidth = 2;
+            prevCtx.strokeRect(p.x, p.y, p.w, p.h);
+        }
+    }
+
+    function applyPresetLayout(type) {
+        if (!sidesData.front.processedCanvas && !sidesData.back.processedCanvas) return;
+
+        if (type === 'top-bottom') {
+            if (sidesData.front.processedCanvas) {
+                const fProc = sidesData.front.processedCanvas;
+                const fBox = fitCardInBox(fProc.width / fProc.height, 260, 290);
+                sidesData.front.pos = {
+                    x: Math.round((a4Preview.width - fBox.w) / 2),
+                    y: 70,
+                    w: fBox.w,
+                    h: fBox.h
+                };
+            }
+            if (sidesData.back.processedCanvas) {
+                const bProc = sidesData.back.processedCanvas;
+                const bBox = fitCardInBox(bProc.width / bProc.height, 260, 290);
+                const topBottomY = sidesData.front.processedCanvas
+                    ? Math.min(a4Preview.height - bBox.h - 30, sidesData.front.pos.y + sidesData.front.pos.h + 35)
+                    : 270;
+                sidesData.back.pos = {
+                    x: Math.round((a4Preview.width - bBox.w) / 2),
+                    y: topBottomY,
+                    w: bBox.w,
+                    h: bBox.h
+                };
+            }
+        } else if (type === 'side-by-side') {
+            const gap = 20;
+            const slotW = Math.floor((a4Preview.width - 60 - gap) / 2);
+            const slotH = 340;
+            const topY = 140;
+
+            if (sidesData.front.processedCanvas) {
+                const fProc = sidesData.front.processedCanvas;
+                const fBox = fitCardInBox(fProc.width / fProc.height, slotW, slotH);
+                sidesData.front.pos = {
+                    x: 30 + Math.round((slotW - fBox.w) / 2),
+                    y: topY + Math.round((slotH - fBox.h) / 2),
+                    w: fBox.w,
+                    h: fBox.h
+                };
+            }
+            if (sidesData.back.processedCanvas) {
+                const bProc = sidesData.back.processedCanvas;
+                const bBox = fitCardInBox(bProc.width / bProc.height, slotW, slotH);
+                sidesData.back.pos = {
+                    x: 30 + slotW + gap + Math.round((slotW - bBox.w) / 2),
+                    y: topY + Math.round((slotH - bBox.h) / 2),
+                    w: bBox.w,
+                    h: bBox.h
+                };
+            }
+        }
+        renderA4Preview();
+    }
+
+    function onA4PointerDown(e) {
+        const pos = getPointerPos(e, a4Preview);
+
+        if (sidesData.front.processedCanvas) {
+            const p = sidesData.front.pos;
+            if (pos.x >= p.x && pos.x <= p.x + p.w && pos.y >= p.y && pos.y <= p.y + p.h) {
+                draggingCardSide = 'front';
+                dragOffset.x = pos.x - p.x;
+                dragOffset.y = pos.y - p.y;
+                e.preventDefault();
+                return;
+            }
+        }
+
+        if (docMode === 'card' && sidesData.back.processedCanvas) {
+            const p = sidesData.back.pos;
+            if (pos.x >= p.x && pos.x <= p.x + p.w && pos.y >= p.y && pos.y <= p.y + p.h) {
+                draggingCardSide = 'back';
+                dragOffset.x = pos.x - p.x;
+                dragOffset.y = pos.y - p.y;
+                e.preventDefault();
+                return;
+            }
+        }
+    }
+
+    function onA4PointerMove(e) {
+        if (!draggingCardSide) return;
+        const pos = getPointerPos(e, a4Preview);
+        const p = sidesData[draggingCardSide].pos;
+
+        p.x = Math.max(0, Math.min(a4Preview.width - p.w, pos.x - dragOffset.x));
+        p.y = Math.max(0, Math.min(a4Preview.height - p.h, pos.y - dragOffset.y));
+
+        renderA4Preview();
+        e.preventDefault();
+    }
+
+    function onA4PointerUp() { draggingCardSide = null; }
+
+    a4Preview.addEventListener('mousedown', onA4PointerDown);
+    window.addEventListener('mousemove', onA4PointerMove);
+    window.addEventListener('mouseup', onA4PointerUp);
+    a4Preview.addEventListener('touchstart', onA4PointerDown, { passive: false });
+    window.addEventListener('touchmove', onA4PointerMove, { passive: false });
+    window.addEventListener('touchend', onA4PointerUp);
+
+    function buildDpiA4Canvas() {
+        const dpi = parseInt(document.getElementById('dpiSelect').value);
+        const isExactCert = (docMode === 'cert' && certPageMode === 'exact' && sidesData.front.processedCanvas);
+
+        if (isExactCert) {
+            const proc = sidesData.front.processedCanvas;
+            const scaleDpi = dpi / 300;
+            a4FullCanvas.width = Math.max(200, Math.round(proc.width * scaleDpi));
+            a4FullCanvas.height = Math.max(200, Math.round(proc.height * scaleDpi));
+            fullCtx.fillStyle = '#ffffff';
+            fullCtx.fillRect(0, 0, a4FullCanvas.width, a4FullCanvas.height);
+            fullCtx.imageSmoothingEnabled = true;
+            fullCtx.imageSmoothingQuality = 'high';
+            fullCtx.drawImage(proc, 0, 0, a4FullCanvas.width, a4FullCanvas.height);
+            return;
+        }
+
+        let outW = 2480, outH = 3508;
+        if (dpi === 200) {
+            outW = 1654;
+            outH = 2338;
+        } else if (dpi === 150) {
+            outW = 1240;
+            outH = 1754;
+        }
+
+        a4FullCanvas.width = outW;
+        a4FullCanvas.height = outH;
+
+        fullCtx.fillStyle = '#ffffff';
+        fullCtx.fillRect(0, 0, outW, outH);
+        fullCtx.imageSmoothingEnabled = true;
+        fullCtx.imageSmoothingQuality = 'high';
+
+        const scale = outW / a4Preview.width;
+
+        if (sidesData.front.processedCanvas) {
+            const p = sidesData.front.pos;
+            fullCtx.drawImage(sidesData.front.processedCanvas, p.x * scale, p.y * scale, p.w * scale, p.h * scale);
+        }
+
+        if (docMode === 'card' && sidesData.back.processedCanvas) {
+            const p = sidesData.back.pos;
+            fullCtx.drawImage(sidesData.back.processedCanvas, p.x * scale, p.y * scale, p.w * scale, p.h * scale);
+        }
+    }
+
+    function getBase64SizeBytes(base64Str) {
+        const padding = (base64Str.endsWith('==')) ? 2 : (base64Str.endsWith('=') ? 1 : 0);
+        return (base64Str.length * (3 / 4)) - padding;
+    }
+
+    function downloadA4JPG() {
+        if (!sidesData.front.processedCanvas && !sidesData.back.processedCanvas) return;
+
+        buildDpiA4Canvas();
+
+        const inputVal = parseFloat(document.getElementById('targetSizeInput').value);
+        const unit = document.getElementById('sizeUnitSelect').value;
+        let finalDataURL = '';
+
+        if (!isNaN(inputVal) && inputVal > 0) {
+            let targetBytes = (unit === 'MB') ? inputVal * 1024 * 1024 : inputVal * 1024;
+            let low = 0.05, high = 0.98, bestQuality = 0.85;
+            for (let i = 0; i < 7; i++) {
+                let mid = (low + high) / 2;
+                let testUrl = a4FullCanvas.toDataURL('image/jpeg', mid);
+                let currentBytes = getBase64SizeBytes(testUrl);
+
+                if (currentBytes <= targetBytes) {
+                    bestQuality = mid;
+                    low = mid;
+                } else {
+                    high = mid;
+                }
+            }
+            finalDataURL = a4FullCanvas.toDataURL('image/jpeg', bestQuality);
+        } else {
+            finalDataURL = a4FullCanvas.toDataURL('image/jpeg', 0.93);
+        }
+
+        const isExactCert = (docMode === 'cert' && certPageMode === 'exact');
+        const link = document.createElement('a');
+        link.download = isExactCert ? 'Document_Exact_Size.jpg' : 'Document_A4_Print.jpg';
+        link.href = finalDataURL;
+        link.click();
+    }
+
+    // 100% Offline Native PDF Generator (Zero External Libraries Required)
+    function downloadA4PDF() {
+        if (!sidesData.front.processedCanvas && !sidesData.back.processedCanvas) return;
+
+        buildDpiA4Canvas();
+
+        const dataUrl = a4FullCanvas.toDataURL('image/jpeg', 0.92);
+        const base64Data = dataUrl.split(',')[1];
+        const binaryString = atob(base64Data);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+        }
+
+        const isExactCert = (docMode === 'cert' && certPageMode === 'exact');
+        const imgW = a4FullCanvas.width;
+        const imgH = a4FullCanvas.height;
+
+        const widthPt = isExactCert ? Math.max(72, (imgW / imgH) * 595.28) : 595.28;
+        const heightPt = isExactCert ? 595.28 : 841.89;
+
+        const header = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+        let body = "";
+        const offsets = [];
+
+        function addObj(content) {
+            offsets.push(header.length + body.length);
+            body += content + "\n";
+        }
+
+        addObj("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj");
+        addObj("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj");
+        addObj(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${widthPt.toFixed(2)} ${heightPt.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj`);
+
+        const obj4Header = `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${len} >>\nstream\n`;
+        const obj4Footer = "\nendstream\nendobj";
+
+        offsets.push(header.length + body.length);
+
+        const contentStream = `q\n${widthPt.toFixed(2)} 0 0 ${heightPt.toFixed(2)} 0 0 cm\n/Im0 Do\nQ\n`;
+        const obj5 = `5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`;
+
+        const startXref = header.length + body.length + obj4Header.length + len + obj4Footer.length + "\n".length + obj5.length;
+
+        let xref = `xref\n0 6\n0000000000 65535 f \n`;
+        for (let i = 0; i < offsets.length; i++) {
+            xref += (offsets[i] + "").padStart(10, '0') + " 00000 n \n";
+        }
+        const obj5Offset = header.length + body.length + obj4Header.length + len + obj4Footer.length + "\n".length;
+        xref += (obj5Offset + "").padStart(10, '0') + " 00000 n \n";
+
+        const trailer = `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${startXref}\n%%EOF`;
+
+        const blob = new Blob([
+            header,
+            body,
+            obj4Header,
+            bytes,
+            obj4Footer,
+            "\n",
+            obj5,
+            xref,
+            trailer
+        ], { type: 'application/pdf' });
+
+        const link = document.createElement('a');
+        link.download = isExactCert ? 'Document_Exact_Size.pdf' : 'Document_A4_Print.pdf';
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+
+    renderA4Preview();
+</script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navy Blue Pro CV Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        body {
+            background-color: #eef2f6;
+            padding: 16px;
+            color: #222;
+        }
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        h2.form-title {
+            text-align: center;
+            margin-bottom: 18px;
+            color: #102c4e;
+            font-size: 21px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .section-header {
+            background-color: #102c4e;
+            padding: 8px 12px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #ffffff;
+            margin: 16px 0 10px 0;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .sub-header {
+            font-size: 12px;
+            font-weight: bold;
+            color: #1e293b;
+            margin: 10px 0 4px 0;
+            background: #f8fafc;
+            padding: 4px 8px;
+            border-left: 3px solid #102c4e;
+        }
+        .row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .col {
+            flex: 1;
+            min-width: 110px;
+        }
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 3px;
+            color: #334155;
+        }
+        input[type="text"], input[type="email"], input[type="file"], textarea {
+            width: 100%;
+            padding: 7px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+            background: #fff;
+        }
+        textarea {
+            resize: vertical;
+            height: 55px;
+        }
+        input:focus, textarea:focus {
+            border-color: #102c4e;
+        }
+        .btn-generate {
+            display: block;
+            width: 100%;
+            height: 48px;
+            background: #102c4e;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 22px;
+            box-shadow: 0 4px 12px rgba(16, 44, 78, 0.3);
+        }
+        .btn-download-direct {
+            display: none;
+            width: 100%;
+            height: 48px;
+            background: linear-gradient(45deg, #16a34a, #15803d);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 48px;
+            margin-top: 14px;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+        }
+        #previewContainer {
+            display: none;
+            margin-top: 22px;
+            text-align: center;
+        }
+        #previewContainer img {
+            max-width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        .note-text {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 class="form-title">Navy Blue Pro CV Maker</h2>
+
+    <!-- 1. Header Details -->
+    <div class="section-header">1. Header & Contact Details</div>
+    <div class="row">
+        <div class="col">
+            <label>Full Name:</label>
+            <input type="text" id="cvName" value="BHABESH DAS">
+        </div>
+        <div class="col">
+            <label>Mobile Number:</label>
+            <input type="text" id="cvMob" value="+91 8509580797">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>Email ID:</label>
+            <input type="email" id="cvEmail" value="dbhabesh26@gmail.com">
+        </div>
+        <div class="col">
+            <label>Passport Size Photo:</label>
+            <input type="file" id="photoInput" accept="image/*">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>Address (Line 1):</label>
+            <input type="text" id="cvAddr1" value="Vill + P.O. Nakraconda, P.S. Lokepur,">
+        </div>
+        <div class="col">
+            <label>Address (Line 2):</label>
+            <input type="text" id="cvAddr2" value="Dist. Birbhum, PIN - 731125, West Bengal">
+        </div>
+    </div>
+
+    <!-- 2. Career Objective -->
+    <div class="section-header">2. Career Objective</div>
+    <div class="row">
+        <div class="col">
+            <textarea id="cvObjective">Motivated and dedicated individual with strong computer knowledge and academic background. Seeking an opportunity to work in a reputed organization where I can utilize my skills, enhance my knowledge, and contribute to the growth of the organization while building my professional career.</textarea>
+        </div>
+    </div>
+
+    <!-- 3. Personal Information -->
+    <div class="section-header">3. Personal Information</div>
+    <div class="row">
+        <div class="col"><label>Father's Name:</label><input type="text" id="pFat" value="Mukul Das"></div>
+        <div class="col"><label>Date of Birth:</label><input type="text" id="pDob" value="15 March 2004"></div>
+    </div>
+    <div class="row">
+        <div class="col"><label>Gender:</label><input type="text" id="pGen" value="Male"></div>
+        <div class="col"><label>Marital Status:</label><input type="text" id="pMar" value="Single"></div>
+    </div>
+    <div class="row">
+        <div class="col"><label>Nationality:</label><input type="text" id="pNat" value="Indian"></div>
+        <div class="col"><label>Religion:</label><input type="text" id="pRel" value="Hinduism"></div>
+    </div>
+    <div class="row">
+        <div class="col"><label>Category:</label><input type="text" id="pCat" value="SC"></div>
+    </div>
+
+    <!-- 4. Educational Qualification (Separate Boxes) -->
+    <div class="section-header">4. Educational Qualification</div>
+    
+    <div class="sub-header">10th (Secondary)</div>
+    <div class="row">
+        <div class="col"><label>Qualification</label><input type="text" id="e1_q" value="10th (Secondary)"></div>
+        <div class="col"><label>Board/Univ</label><input type="text" id="e1_b" value="WBBSE"></div>
+        <div class="col"><label>Year</label><input type="text" id="e1_y" value="2019"></div>
+        <div class="col"><label>Marks/%</label><input type="text" id="e1_m" value="50%"></div>
+        <div class="col"><label>Status</label><input type="text" id="e1_s" value="Passed"></div>
+    </div>
+
+    <div class="sub-header">12th (Higher Secondary)</div>
+    <div class="row">
+        <div class="col"><label>Qualification</label><input type="text" id="e2_q" value="12th (Higher Secondary)"></div>
+        <div class="col"><label>Board/Univ</label><input type="text" id="e2_b" value="WBCHSE"></div>
+        <div class="col"><label>Year</label><input type="text" id="e2_y" value="2021"></div>
+        <div class="col"><label>Marks/%</label><input type="text" id="e2_m" value="62%"></div>
+        <div class="col"><label>Status</label><input type="text" id="e2_s" value="Passed"></div>
+    </div>
+
+    <div class="sub-header">Graduation</div>
+    <div class="row">
+        <div class="col"><label>Qualification</label><input type="text" id="e3_q" value="Bachelor of Arts (B.A.)"></div>
+        <div class="col"><label>Board/Univ</label><input type="text" id="e3_b" value="The University of Burdwan"></div>
+        <div class="col"><label>Year</label><input type="text" id="e3_y" value="2024"></div>
+        <div class="col"><label>Marks/%</label><input type="text" id="e3_m" value="63%"></div>
+        <div class="col"><label>Status</label><input type="text" id="e3_s" value="Passed"></div>
+    </div>
+
+    <div class="sub-header">Technical / Extra (Optional)</div>
+    <div class="row">
+        <div class="col"><label>Qualification</label><input type="text" id="e4_q" value="ITI COPA"></div>
+        <div class="col"><label>Board/Univ</label><input type="text" id="e4_b" value="NCVT"></div>
+        <div class="col"><label>Year</label><input type="text" id="e4_y" value="2026"></div>
+        <div class="col"><label>Marks/%</label><input type="text" id="e4_m" value="79%"></div>
+        <div class="col"><label>Status</label><input type="text" id="e4_s" value="Passed"></div>
+    </div>
+
+    <!-- 5. Computer Skills (Optional) -->
+    <div class="section-header">5. Computer Skills (Optional - Leave blank to hide)</div>
+    <div class="row">
+        <div class="col">
+            <label>Skills (Separate by comma):</label>
+            <textarea id="cvSkills">DITA (Diploma in Information Technology Applications) – 1 Year Certificate Course, Basic Computer Operations, MS Word, MS Excel, MS PowerPoint, Internet & Email Handling, File Management, Basic Data Entry & Typing Practice</textarea>
+        </div>
+    </div>
+
+    <!-- 6. Languages Known -->
+    <div class="section-header">6. Languages Known</div>
+    <div class="row">
+        <div class="col">
+            <input type="text" id="cvLangs" value="Bengali, Hindi, English">
+        </div>
+    </div>
+
+    <!-- 7. Strengths -->
+    <div class="section-header">7. Strengths</div>
+    <div class="row">
+        <div class="col">
+            <label>Strengths (Separate by comma):</label>
+            <textarea id="cvStrengths">Quick Learner, Positive Attitude, Self-Motivated, Hardworking and Sincere, Good Communication Skills, Team Player</textarea>
+        </div>
+    </div>
+
+    <!-- 8. Work Experience -->
+    <div class="section-header">8. Work Experience</div>
+    <div class="row">
+        <div class="col">
+            <label>Title:</label>
+            <input type="text" id="cvExpTitle" value="Fresher">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>Description:</label>
+            <input type="text" id="cvExpDesc" value="Looking for an opportunity to begin my professional career and contribute effectively to the organization.">
+        </div>
+    </div>
+
+    <!-- 9. Place & Date -->
+    <div class="section-header">9. Place & Date</div>
+    <div class="row">
+        <div class="col"><label>Place:</label><input type="text" id="cvPlace" value="Nakraconda"></div>
+        <div class="col"><label>Date:</label><input type="text" id="cvDate" value="16-11-2026"></div>
+    </div>
+
+    <button type="button" class="btn-generate" onclick="generateCV()">Generate Navy Blue CV</button>
+    
+    <a id="downloadBtn" class="btn-download-direct">📥 Download CV (JPG)</a>
+
+    <div id="previewContainer">
+        <p style="font-size: 14px; font-weight: bold; margin: 15px 0 4px 0; color:#102c4e;">CV Preview:</p>
+        <p class="note-text">(Tap and hold on the image to save if download doesn't start automatically)</p>
+        <img id="cvPreviewImg" alt="Generated CV Preview">
+    </div>
+</div>
+
+<script>
+let uploadedPhoto = null;
+
+document.getElementById('photoInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            uploadedPhoto = new Image();
+            uploadedPhoto.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let currentY = y;
+    for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, currentY);
+            line = words[n] + ' ';
+            currentY += lineHeight;
+        } else {
+            line = testLine;
+        }
+    }
+    ctx.fillText(line.trim(), x, currentY);
+    return currentY + lineHeight;
+}
+
+function generateCV() {
+    const name = document.getElementById('cvName').value.trim();
+    const mob = document.getElementById('cvMob').value.trim();
+    const email = document.getElementById('cvEmail').value.trim();
+    const addr1 = document.getElementById('cvAddr1').value.trim();
+    const addr2 = document.getElementById('cvAddr2').value.trim();
+    const objective = document.getElementById('cvObjective').value.trim();
+
+    const pFat = document.getElementById('pFat').value.trim();
+    const pDob = document.getElementById('pDob').value.trim();
+    const pGen = document.getElementById('pGen').value.trim();
+    const pMar = document.getElementById('pMar').value.trim();
+    const pNat = document.getElementById('pNat').value.trim();
+    const pRel = document.getElementById('pRel').value.trim();
+    const pCat = document.getElementById('pCat').value.trim();
+
+    // Collect Educational Rows individually
+    const eduList = [];
+    const e1q = document.getElementById('e1_q').value.trim();
+    if(e1q) {
+        eduList.push([e1q, document.getElementById('e1_b').value.trim(), document.getElementById('e1_y').value.trim(), document.getElementById('e1_m').value.trim(), document.getElementById('e1_s').value.trim()]);
+    }
+    const e2q = document.getElementById('e2_q').value.trim();
+    if(e2q) {
+        eduList.push([e2q, document.getElementById('e2_b').value.trim(), document.getElementById('e2_y').value.trim(), document.getElementById('e2_m').value.trim(), document.getElementById('e2_s').value.trim()]);
+    }
+    const e3q = document.getElementById('e3_q').value.trim();
+    if(e3q) {
+        eduList.push([e3q, document.getElementById('e3_b').value.trim(), document.getElementById('e3_y').value.trim(), document.getElementById('e3_m').value.trim(), document.getElementById('e3_s').value.trim()]);
+    }
+    const e4q = document.getElementById('e4_q').value.trim();
+    if(e4q) {
+        eduList.push([e4q, document.getElementById('e4_b').value.trim(), document.getElementById('e4_y').value.trim(), document.getElementById('e4_m').value.trim(), document.getElementById('e4_s').value.trim()]);
+    }
+
+    const rawSkills = document.getElementById('cvSkills').value.trim();
+    const skills = rawSkills ? rawSkills.split(',').map(s => s.trim()).filter(Boolean) : [];
+    
+    const langs = document.getElementById('cvLangs').value.trim();
+    const strengths = document.getElementById('cvStrengths').value.split(',').map(s => s.trim()).filter(Boolean);
+    const expTitle = document.getElementById('cvExpTitle').value.trim();
+    const expDesc = document.getElementById('cvExpDesc').value.trim();
+    const place = document.getElementById('cvPlace').value.trim();
+    const date = document.getElementById('cvDate').value.trim();
+
+    // Canvas A4 Setup
+    const canvas = document.createElement('canvas');
+    canvas.width = 1240;
+    canvas.height = 1754;
+    const ctx = canvas.getContext('2d');
+
+    const navyColor = "#102c4e";
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Title
+    ctx.fillStyle = navyColor;
+    ctx.font = "bold 28px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("CURRICULUM VITAE", 620, 65);
+
+    ctx.beginPath();
+    ctx.moveTo(85, 82);
+    ctx.lineTo(1155, 82);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.stroke();
+
+    // Header Left
+    let y = 125;
+    ctx.textAlign = "left";
+    ctx.fillStyle = navyColor;
+    ctx.font = "bold 30px Arial";
+    ctx.fillText(name, 85, y);
+
+    y += 32;
+    ctx.font = "bold 15.5px Arial";
+    ctx.fillStyle = "#1e293b";
+    ctx.fillText("Mobile: ", 85, y);
+    ctx.font = "15.5px Arial";
+    ctx.fillText(mob, 148, y);
+
+    y += 24;
+    ctx.font = "bold 15.5px Arial";
+    ctx.fillText("Email: ", 85, y);
+    ctx.font = "15.5px Arial";
+    ctx.fillText(email, 142, y);
+
+    y += 24;
+    ctx.font = "bold 15.5px Arial";
+    ctx.fillText("Address: ", 85, y);
+    ctx.font = "15.5px Arial";
+    ctx.fillText(addr1, 160, y);
+
+    if (addr2) {
+        y += 22;
+        ctx.fillText(addr2, 160, y);
+    }
+
+    // Photo Right
+    const photoX = 1000, photoY = 98, photoW = 145, photoH = 165;
+    if (uploadedPhoto && uploadedPhoto.complete) {
+        ctx.drawImage(uploadedPhoto, photoX, photoY, photoW, photoH);
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(photoX, photoY, photoW, photoH);
+    } else {
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(photoX, photoY, photoW, photoH);
+        ctx.restore();
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "13px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("PASSPORT", photoX + photoW / 2, photoY + 72);
+        ctx.fillText("SIZE", photoX + photoW / 2, photoY + 90);
+        ctx.fillText("PHOTO", photoX + photoW / 2, photoY + 108);
+        ctx.textAlign = "left";
+    }
+
+    y = 285;
+
+    function drawNavyBanner(title) {
+        ctx.fillStyle = navyColor;
+        ctx.fillRect(85, y, 1070, 34);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 16.5px Arial";
+        ctx.textAlign = "left";
+        ctx.fillText(title, 102, y + 23);
+        y += 52;
+    }
+
+    // 1. CAREER OBJECTIVE
+    drawNavyBanner("CAREER OBJECTIVE");
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "15.5px Arial";
+    y = wrapText(ctx, objective, 88, y, 1060, 24);
+    y += 12;
+
+    // 2. PERSONAL INFORMATION
+    drawNavyBanner("PERSONAL INFORMATION");
+    const personalInfo = [
+        ["Father's Name", pFat],
+        ["Date of Birth", pDob],
+        ["Gender", pGen],
+        ["Marital Status", pMar],
+        ["Nationality", pNat],
+        ["Religion", pRel],
+        ["Category", pCat]
+    ];
+
+    for (let item of personalInfo) {
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "bold 15.5px Arial";
+        ctx.fillText(item[0], 95, y);
+        ctx.font = "15.5px Arial";
+        ctx.fillText(":   " + item[1], 320, y);
+        y += 27;
+    }
+    y += 12;
+
+    // 3. EDUCATIONAL QUALIFICATION
+    drawNavyBanner("EDUCATIONAL QUALIFICATION");
+    y -= 8;
+
+    const colX = [85, 345, 685, 835, 1015, 1155];
+    const headerH = 44;
+
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(colX[0], y, 1070, headerH);
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(colX[0], y, 1070, headerH);
+
+    ctx.fillStyle = navyColor;
+    ctx.font = "bold 15px Arial";
+    ctx.fillText("Qualification", colX[0] + 15, y + 27);
+    ctx.fillText("Board / University", colX[1] + 15, y + 27);
+    ctx.fillText("Year of", colX[2] + 15, y + 20);
+    ctx.fillText("Passing", colX[2] + 15, y + 37);
+    ctx.fillText("Percentage /", colX[3] + 15, y + 20);
+    ctx.fillText("Marks", colX[3] + 15, y + 37);
+    ctx.fillText("Status", colX[4] + 15, y + 27);
+
+    for (let c = 1; c < colX.length - 1; c++) {
+        ctx.beginPath(); ctx.moveTo(colX[c], y); ctx.lineTo(colX[c], y + headerH); ctx.stroke();
+    }
+    y += headerH;
+
+    const rowH = 36;
+    ctx.font = "15px Arial";
+    ctx.fillStyle = "#1e293b";
+    for (let parts of eduList) {
+        ctx.strokeRect(colX[0], y, 1070, rowH);
+        ctx.fillText(parts[0] || "", colX[0] + 15, y + 23);
+        ctx.fillText(parts[1] || "", colX[1] + 15, y + 23);
+        ctx.fillText(parts[2] || "", colX[2] + 15, y + 23);
+        ctx.fillText(parts[3] || "", colX[3] + 15, y + 23);
+        ctx.fillText(parts[4] || "Passed", colX[4] + 15, y + 23);
+
+        for (let c = 1; c < colX.length - 1; c++) {
+            ctx.beginPath(); ctx.moveTo(colX[c], y); ctx.lineTo(colX[c], y + rowH); ctx.stroke();
+        }
+        y += rowH;
+    }
+    y += 18;
+
+    // 4. COMPUTER SKILLS (Optional - renders only if skills are filled)
+    if (skills.length > 0) {
+        drawNavyBanner("COMPUTER SKILLS");
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "15px Arial";
+        const midSkill = Math.ceil(skills.length / 2);
+        let leftSkillY = y;
+        let rightSkillY = y;
+
+        for (let i = 0; i < midSkill; i++) {
+            leftSkillY = wrapText(ctx, "• " + skills[i], 95, leftSkillY, 500, 23);
+            leftSkillY += 3;
+        }
+        for (let i = midSkill; i < skills.length; i++) {
+            rightSkillY = wrapText(ctx, "• " + skills[i], 630, rightSkillY, 510, 23);
+            rightSkillY += 3;
+        }
+        y = Math.max(leftSkillY, rightSkillY) + 10;
+    }
+
+    // 5. LANGUAGES KNOWN
+    if (langs) {
+        drawNavyBanner("LANGUAGES KNOWN");
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "15.5px Arial";
+        ctx.fillText("• " + langs, 95, y);
+        y += 32;
+    }
+
+    // 6. STRENGTHS
+    if (strengths.length > 0) {
+        drawNavyBanner("STRENGTHS");
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "15px Arial";
+        const midStr = Math.ceil(strengths.length / 2);
+        let leftStrY = y;
+        let rightStrY = y;
+
+        for (let i = 0; i < midStr; i++) {
+            ctx.fillText("• " + strengths[i], 95, leftStrY);
+            leftStrY += 25;
+        }
+        for (let i = midStr; i < strengths.length; i++) {
+            ctx.fillText("• " + strengths[i], 630, rightStrY);
+            rightStrY += 25;
+        }
+        y = Math.max(leftStrY, rightStrY) + 12;
+    }
+
+    // 7. WORK EXPERIENCE
+    drawNavyBanner("WORK EXPERIENCE");
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "bold 15.5px Arial";
+    ctx.fillText(expTitle, 95, y);
+    y += 24;
+    ctx.font = "15.5px Arial";
+    y = wrapText(ctx, expDesc, 95, y, 1050, 23);
+    y += 14;
+
+    // 8. DECLARATION
+    drawNavyBanner("DECLARATION");
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "15.5px Arial";
+    y = wrapText(ctx, "I hereby declare that all the information provided above is true and correct to the best of my knowledge and belief.", 95, y, 1050, 23);
+    y += 45;
+
+    // Footer
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 15.5px Arial";
+    ctx.fillText("Place:  " + place, 95, y);
+    y += 28;
+    ctx.fillText("Date:   " + date, 95, y);
+
+    ctx.beginPath();
+    ctx.moveTo(910, y - 12);
+    ctx.lineTo(1145, y - 12);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#334155";
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = navyColor;
+    ctx.font = "bold 15.5px Arial";
+    ctx.fillText("(" + name + ")", 1027, y + 14);
+
+    // Output Data URL
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+    const fileName = (name.replace(/\s+/g, '_') || "My") + "_CV.jpg";
+
+    const dlBtn = document.getElementById('downloadBtn');
+    dlBtn.href = dataUrl;
+    dlBtn.download = fileName;
+    dlBtn.style.display = 'block';
+
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImg = document.getElementById('cvPreviewImg');
+    previewImg.src = dataUrl;
+    previewContainer.style.display = 'block';
+
+    dlBtn.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
+

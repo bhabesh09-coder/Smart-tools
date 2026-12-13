@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Resizer & Crop Tool</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 22px;
+        }
+        h1 {
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            color: #1a202c;
+            margin-bottom: 18px;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 6px;
+        }
+        input[type="file"], input[type="number"], select {
+            width: 100%;
+            height: 42px;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #2d3748;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #3182ce;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+        .col {
+            flex: 1;
+        }
+
+        /* Preset Chips */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .btn-preset {
+            background: #edf2f7;
+            border: 1px solid #e2e8f0;
+            color: #2b6cb0;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 8px 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-preset:hover {
+            background: #e2e8f0;
+        }
+
+        /* Interactive Crop Box */
+        #cropContainer {
+            display: none;
+            margin: 14px 0;
+            position: relative;
+            background: #1a202c;
+            border-radius: 8px;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+        }
+        #sourceCanvas {
+            display: block;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        #cropBox {
+            position: absolute;
+            border: 2px solid #3182ce;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+            cursor: move;
+        }
+        .crop-handle {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #ffffff;
+            border: 2px solid #3182ce;
+            border-radius: 50%;
+        }
+        .handle-nw { top: -7px; left: -7px; cursor: nwse-resize; }
+        .handle-ne { top: -7px; right: -7px; cursor: nesw-resize; }
+        .handle-sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+        .handle-se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+        .handle-n { top: -7px; left: calc(50% - 7px); cursor: ns-resize; }
+        .handle-s { bottom: -7px; left: calc(50% - 7px); cursor: ns-resize; }
+        .handle-w { top: calc(50% - 7px); left: -7px; cursor: ew-resize; }
+        .handle-e { top: calc(50% - 7px); right: -7px; cursor: ew-resize; }
+
+        .btn-action {
+            width: 100%;
+            height: 44px;
+            background: #3182ce;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+        .btn-action:hover {
+            background: #2b6cb0;
+        }
+        .btn-download {
+            display: none;
+            width: 100%;
+            height: 44px;
+            background: #38a169;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+            line-height: 44px;
+            margin-top: 14px;
+        }
+        .btn-download:hover {
+            background: #2f855a;
+        }
+        .preview-box {
+            display: none;
+            margin-top: 14px;
+            padding: 10px;
+            background: #f7fafc;
+            border: 1px dashed #cbd5e0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .preview-box img {
+            max-width: 100%;
+            max-height: 160px;
+            object-fit: contain;
+            border-radius: 4px;
+            background: #fff;
+        }
+        .status-msg {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            color: #2b6cb0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Photo Resizer & Crop Tool</h1>
+
+    <div class="form-group">
+        <label>Select Photo:</label>
+        <input type="file" id="imageInput" accept="image/*">
+    </div>
+
+    <!-- Manual Drag & Resize Crop Viewport -->
+    <div id="cropContainer">
+        <canvas id="sourceCanvas"></canvas>
+        <div id="cropBox">
+            <div class="crop-handle handle-nw" data-handle="nw"></div>
+            <div class="crop-handle handle-ne" data-handle="ne"></div>
+            <div class="crop-handle handle-sw" data-handle="sw"></div>
+            <div class="crop-handle handle-se" data-handle="se"></div>
+            <div class="crop-handle handle-n" data-handle="n"></div>
+            <div class="crop-handle handle-s" data-handle="s"></div>
+            <div class="crop-handle handle-w" data-handle="w"></div>
+            <div class="crop-handle handle-e" data-handle="e"></div>
+        </div>
+    </div>
+
+    <!-- 1-Click Quick Dimensions -->
+    <label style="font-size: 12px; color: #4a5568;">One-Click Dimension Presets:</label>
+    <div class="preset-grid">
+        <button type="button" class="btn-preset" onclick="setPreset('passport')">Passport (3.5 x 4.5 cm)</button>
+        <button type="button" class="btn-preset" onclick="setPreset('pan')">PAN Card (2.5 x 3.5 cm)</button>
+        <button type="button" class="btn-preset" onclick="setPreset('voter')">Voter ID (3.2 x 2.4 cm)</button>
+        <button type="button" class="btn-preset" onclick="setPreset('custom_std')">Standard 3.5 x 4.5 cm</button>
+    </div>
+
+    <div class="form-group">
+        <label>Unit of Measurement:</label>
+        <select id="unitSelect" onchange="handleUnitChange()">
+            <option value="cm" selected>Centimeters (cm)</option>
+            <option value="px">Pixels (px)</option>
+            <option value="inch">Inches (inch)</option>
+        </select>
+    </div>
+
+    <div class="row">
+        <div class="col form-group">
+            <label id="lblWidth">Width (cm):</label>
+            <input type="number" id="valWidth" step="0.1" value="3.5">
+        </div>
+        <div class="col form-group">
+            <label id="lblHeight">Height (cm):</label>
+            <input type="number" id="valHeight" step="0.1" value="4.5">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col form-group">
+            <label>Base DPI:</label>
+            <select id="valDpi">
+                <option value="200" selected>200 DPI (Standard)</option>
+                <option value="300">300 DPI</option>
+                <option value="150">150 DPI</option>
+            </select>
+        </div>
+        <div class="col form-group">
+            <label>Target Size (20 - 1024 KB):</label>
+            <input type="number" id="valKb" min="10" max="2048" value="200" placeholder="e.g. 200">
+        </div>
+    </div>
+
+    <button class="btn-action" onclick="processCropAndResize()">Crop, Resize & Optimize</button>
+
+    <div class="status-msg" id="statusBox"></div>
+
+    <div class="preview-box" id="resultBox">
+        <label style="font-size: 11px; margin-bottom: 4px;">Processed Photo Preview</label>
+        <img id="resPreview" alt="Processed Output">
+    </div>
+
+    <a id="downloadLink" class="btn-download">Download Processed Photo</a>
+</div>
+
+<script>
+let srcImage = new Image();
+let downloadUrl = null;
+
+// Crop Engine
+const cropContainer = document.getElementById('cropContainer');
+const sourceCanvas = document.getElementById('sourceCanvas');
+const sCtx = sourceCanvas.getContext('2d');
+const cropBox = document.getElementById('cropBox');
+
+let crop = { x: 20, y: 20, w: 140, h: 180 };
+let currentAction = null; 
+let dragStartX = 0, dragStartY = 0;
+let initialCrop = {};
+
+document.getElementById('imageInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            srcImage = new Image();
+            srcImage.onload = function() {
+                initCropInterface();
+                document.getElementById('statusBox').innerText = 
+                    `Original: ${(file.size / 1024).toFixed(1)} KB (${srcImage.width}x${srcImage.height} px)`;
+            };
+            srcImage.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+function initCropInterface() {
+    cropContainer.style.display = 'block';
+    
+    const containerW = cropContainer.clientWidth || 396;
+    const aspect = srcImage.width / srcImage.height;
+    sourceCanvas.width = containerW;
+    sourceCanvas.height = containerW / aspect;
+
+    sCtx.drawImage(srcImage, 0, 0, sourceCanvas.width, sourceCanvas.height);
+
+    crop.w = Math.round(sourceCanvas.width * 0.7);
+    crop.h = Math.round(crop.w * 1.25);
+    if (crop.h > sourceCanvas.height * 0.9) {
+        crop.h = Math.round(sourceCanvas.height * 0.85);
+        crop.w = Math.round(crop.h * 0.8);
+    }
+    crop.x = Math.round((sourceCanvas.width - crop.w) / 2);
+    crop.y = Math.round((sourceCanvas.height - crop.h) / 2);
+
+    renderCropBox();
+}
+
+function renderCropBox() {
+    cropBox.style.left = crop.x + 'px';
+    cropBox.style.top = crop.y + 'px';
+    cropBox.style.width = crop.w + 'px';
+    cropBox.style.height = crop.h + 'px';
+}
+
+function getEventCoords(e) {
+    return e.touches ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY };
+}
+
+cropBox.addEventListener('mousedown', startCropInteraction);
+cropBox.addEventListener('touchstart', startCropInteraction, { passive: false });
+
+function startCropInteraction(e) {
+    e.preventDefault();
+    const coords = getEventCoords(e);
+    dragStartX = coords.x;
+    dragStartY = coords.y;
+    initialCrop = { ...crop };
+
+    if (e.target.dataset.handle) {
+        currentAction = e.target.dataset.handle;
+    } else {
+        currentAction = 'move';
+    }
+
+    window.addEventListener('mousemove', handleCropDrag);
+    window.addEventListener('touchmove', handleCropDrag, { passive: false });
+    window.addEventListener('mouseup', endCropInteraction);
+    window.addEventListener('touchend', endCropInteraction);
+}
+
+function handleCropDrag(e) {
+    if (!currentAction) return;
+    e.preventDefault();
+    const coords = getEventCoords(e);
+    const dx = coords.x - dragStartX;
+    const dy = coords.y - dragStartY;
+
+    const maxW = sourceCanvas.width;
+    const maxH = sourceCanvas.height;
+
+    if (currentAction === 'move') {
+        crop.x = Math.max(0, Math.min(initialCrop.x + dx, maxW - crop.w));
+        crop.y = Math.max(0, Math.min(initialCrop.y + dy, maxH - crop.h));
+    } else {
+        let newX = initialCrop.x;
+        let newY = initialCrop.y;
+        let newW = initialCrop.w;
+        let newH = initialCrop.h;
+
+        if (currentAction.includes('e')) newW = Math.min(Math.max(40, initialCrop.w + dx), maxW - newX);
+        if (currentAction.includes('s')) newH = Math.min(Math.max(40, initialCrop.h + dy), maxH - newY);
+        if (currentAction.includes('w')) {
+            const possibleW = initialCrop.w - dx;
+            if (possibleW >= 40 && initialCrop.x + dx >= 0) {
+                newX = initialCrop.x + dx;
+                newW = possibleW;
+            }
+        }
+        if (currentAction.includes('n')) {
+            const possibleH = initialCrop.h - dy;
+            if (possibleH >= 40 && initialCrop.y + dy >= 0) {
+                newY = initialCrop.y + dy;
+                newH = possibleH;
+            }
+        }
+
+        crop.x = newX;
+        crop.y = newY;
+        crop.w = newW;
+        crop.h = newH;
+    }
+
+    renderCropBox();
+}
+
+function endCropInteraction() {
+    currentAction = null;
+    window.removeEventListener('mousemove', handleCropDrag);
+    window.removeEventListener('touchmove', handleCropDrag);
+    window.removeEventListener('mouseup', endCropInteraction);
+    window.removeEventListener('touchend', endCropInteraction);
+}
+
+function handleUnitChange() {
+    const u = document.getElementById('unitSelect').value;
+    document.getElementById('lblWidth').innerText = `Width (${u}):`;
+    document.getElementById('lblHeight').innerText = `Height (${u}):`;
+}
+
+function setPreset(type) {
+    document.getElementById('unitSelect').value = 'cm';
+    handleUnitChange();
+
+    if (type === 'passport') {
+        document.getElementById('valWidth').value = '3.5';
+        document.getElementById('valHeight').value = '4.5';
+        document.getElementById('valKb').value = '50';
+    } else if (type === 'pan') {
+        document.getElementById('valWidth').value = '2.5';
+        document.getElementById('valHeight').value = '3.5';
+        document.getElementById('valKb').value = '50';
+    } else if (type === 'voter') {
+        document.getElementById('valWidth').value = '3.2';
+        document.getElementById('valHeight').value = '2.4';
+        document.getElementById('valKb').value = '50';
+    } else if (type === 'custom_std') {
+        document.getElementById('valWidth').value = '3.5';
+        document.getElementById('valHeight').value = '4.5';
+        document.getElementById('valKb').value = '100';
+    }
+}
+
+// Helper: Render cropped image at given pixel dimensions
+function renderAtResolution(sx, sy, sw, sh, widthPx, heightPx) {
+    const canvas = document.createElement('canvas');
+    canvas.width = widthPx;
+    canvas.height = heightPx;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, widthPx, heightPx);
+    ctx.drawImage(srcImage, sx, sy, sw, sh, 0, 0, widthPx, heightPx);
+    return canvas;
+}
+
+// Helper: Binary search JPEG quality on a canvas to hit target KB
+async function compressCanvasToTarget(canvas, targetKb) {
+    let maxBlob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 1.0));
+    if (maxBlob.size / 1024 <= targetKb) {
+        return { blob: maxBlob, reachedMax: true };
+    }
+
+    let lowQ = 0.05, highQ = 1.0;
+    let bestBlob = null;
+
+    for (let step = 0; step < 12; step++) {
+        let midQ = (lowQ + highQ) / 2;
+        let blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', midQ));
+        let sizeKb = blob.size / 1024;
+
+        if (sizeKb <= targetKb) {
+            bestBlob = blob;
+            lowQ = midQ;
+        } else {
+            highQ = midQ;
+        }
+    }
+
+    if (!bestBlob) {
+        bestBlob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.05));
+    }
+    return { blob: bestBlob, reachedMax: false };
+}
+
+async function processCropAndResize() {
+    if (!srcImage.src) {
+        alert("Please choose a photo first.");
+        return;
+    }
+
+    const status = document.getElementById('statusBox');
+    status.innerText = "Optimizing resolution & clarity...";
+
+    const unit = document.getElementById('unitSelect').value;
+    const w = parseFloat(document.getElementById('valWidth').value) || 3.5;
+    const h = parseFloat(document.getElementById('valHeight').value) || 4.5;
+    const dpi = parseInt(document.getElementById('valDpi').value) || 200;
+    const targetKb = parseFloat(document.getElementById('valKb').value) || 50;
+
+    let baseWidthPx, baseHeightPx;
+    if (unit === 'cm') {
+        baseWidthPx = Math.round((w / 2.54) * dpi);
+        baseHeightPx = Math.round((h / 2.54) * dpi);
+    } else if (unit === 'inch') {
+        baseWidthPx = Math.round(w * dpi);
+        baseHeightPx = Math.round(h * dpi);
+    } else {
+        baseWidthPx = Math.round(w);
+        baseHeightPx = Math.round(h);
+    }
+
+    const scale = srcImage.width / sourceCanvas.width;
+    const sx = crop.x * scale;
+    const sy = crop.y * scale;
+    const sw = crop.w * scale;
+    const sh = crop.h * scale;
+
+    // Step 1: Try at base resolution first
+    let currentCanvas = renderAtResolution(sx, sy, sw, sh, baseWidthPx, baseHeightPx);
+    let result = await compressCanvasToTarget(currentCanvas, targetKb);
+    let finalW = baseWidthPx;
+    let finalH = baseHeightPx;
+
+    // Step 2: If 100% quality is still smaller than targetKb, upscale smoothly (preserving exact aspect ratio) for higher clarity & KB
+    if (result.reachedMax && (result.blob.size / 1024) < targetKb - 4) {
+        let lowScale = 1.0;
+        let highScale = 8.0; // Up to 8x HD clarity if needed for ~1MB
+
+        // Find upper bound where 100% quality exceeds or meets targetKb
+        while (highScale <= 14.0) {
+            let testW = Math.round(baseWidthPx * highScale);
+            let testH = Math.round(baseHeightPx * highScale);
+            let testCanvas = renderAtResolution(sx, sy, sw, sh, testW, testH);
+            let testMaxBlob = await new Promise(r => testCanvas.toBlob(r, 'image/jpeg', 0.98));
+            if (testMaxBlob.size / 1024 >= targetKb) {
+                break;
+            }
+            lowScale = highScale;
+            highScale += 3.0;
+        }
+
+        // Binary search exact resolution scale that hits right near targetKb at ~0.96-0.98 quality
+        for (let i = 0; i < 8; i++) {
+            let midScale = (lowScale + highScale) / 2;
+            let testW = Math.round(baseWidthPx * midScale);
+            let testH = Math.round(baseHeightPx * midScale);
+            let testCanvas = renderAtResolution(sx, sy, sw, sh, testW, testH);
+            let testBlob = await new Promise(r => testCanvas.toBlob(r, 'image/jpeg', 0.97));
+            let sizeKb = testBlob.size / 1024;
+
+            if (sizeKb <= targetKb) {
+                result.blob = testBlob;
+                finalW = testW;
+                finalH = testH;
+                lowScale = midScale;
+            } else {
+                highScale = midScale;
+            }
+        }
+    }
+
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = URL.createObjectURL(result.blob);
+
+    document.getElementById('resultBox').style.display = 'block';
+    document.getElementById('resPreview').src = downloadUrl;
+
+    const finalSizeKb = (result.blob.size / 1024).toFixed(1);
+    const dl = document.getElementById('downloadLink');
+    dl.href = downloadUrl;
+    dl.download = `photo_${Math.round(result.blob.size / 1024)}KB.jpg`;
+    dl.style.display = 'block';
+
+    status.innerText = `Ready: ${finalSizeKb} KB (${finalW}x${finalH} px)`;
+}
+</script>
+
+</body>
+</html>
+

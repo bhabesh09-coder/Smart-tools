@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resize/Reduce Signature</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 14px;
+        }
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 430px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+        }
+        h1 {
+            font-size: 19px;
+            font-weight: 700;
+            text-align: center;
+            color: #1a202c;
+            margin-bottom: 16px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 5px;
+        }
+        input[type="file"], input[type="number"], select {
+            width: 100%;
+            height: 40px;
+            padding: 6px 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: #2d3748;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #3182ce;
+        }
+
+        /* Compact inline mini preview right under Choose File */
+        .mini-upload-bar {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            padding: 6px 10px;
+            background: #f0f7ff;
+            border: 1px solid #bee3f8;
+            border-radius: 8px;
+        }
+        .mini-upload-bar img {
+            width: 48px;
+            height: 30px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #cbd5e0;
+            background: #fff;
+            flex-shrink: 0;
+        }
+        .mini-upload-text {
+            font-size: 11.5px;
+            color: #2b6cb0;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+        .col {
+            flex: 1;
+        }
+        .quick-btn {
+            background: #edf2f7;
+            border: 1px solid #e2e8f0;
+            color: #2b6cb0;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+        .quick-btn:hover {
+            background: #e2e8f0;
+        }
+
+        /* Interactive Live Crop & Enhancer Box */
+        #cropContainer {
+            display: none;
+            margin: 12px 0;
+            position: relative;
+            background: #1a202c;
+            border-radius: 8px;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+        }
+        #sourceCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        #cropBox {
+            position: absolute;
+            border: 2px solid #3182ce;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+            cursor: move;
+        }
+        .crop-handle {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #ffffff;
+            border: 2px solid #3182ce;
+            border-radius: 50%;
+        }
+        .handle-nw { top: -7px; left: -7px; cursor: nwse-resize; }
+        .handle-ne { top: -7px; right: -7px; cursor: nesw-resize; }
+        .handle-sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+        .handle-se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+        .handle-n { top: -7px; left: calc(50% - 7px); cursor: ns-resize; }
+        .handle-s { bottom: -7px; left: calc(50% - 7px); cursor: ns-resize; }
+        .handle-w { top: calc(50% - 7px); left: -7px; cursor: ew-resize; }
+        .handle-e { top: calc(50% - 7px); right: -7px; cursor: ew-resize; }
+
+        /* Enhancer Sliders Panel */
+        .enhancer-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+        .enhancer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .enhancer-header span {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        .reset-link {
+            font-size: 12px;
+            color: #3182ce;
+            background: none;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .slider-item {
+            margin-bottom: 6px;
+        }
+        .slider-item:last-child {
+            margin-bottom: 0;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: #4a5568;
+            margin-bottom: 2px;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 18px;
+            accent-color: #3182ce;
+            cursor: pointer;
+        }
+
+        .preview-box {
+            display: none;
+            margin: 12px 0;
+            padding: 10px;
+            background: #f7fafc;
+            border: 1px dashed #cbd5e0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .preview-box img {
+            max-width: 100%;
+            max-height: 120px;
+            object-fit: contain;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+        }
+        .btn-action {
+            width: 100%;
+            height: 42px;
+            background: #3182ce;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 4px;
+        }
+        .btn-action:hover {
+            background: #2b6cb0;
+        }
+        .btn-download {
+            display: none;
+            width: 100%;
+            height: 42px;
+            background: #38a169;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14.5px;
+            font-weight: 600;
+            text-align: center;
+            line-height: 42px;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        .btn-download:hover {
+            background: #2f855a;
+        }
+        .status-msg {
+            margin-top: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-align: center;
+            color: #2b6cb0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Resize/Reduce Signature</h1>
+
+    <div class="form-group">
+        <label>Select Signature Image:</label>
+        <input type="file" id="sigInput" accept="image/*">
+        <div class="mini-upload-bar" id="miniUploadBar">
+            <img id="miniThumb" alt="Selected">
+            <div class="mini-upload-text" id="miniUploadText"></div>
+        </div>
+    </div>
+
+    <!-- Live Crop + Live Enhancer Viewport -->
+    <div id="cropContainer">
+        <canvas id="sourceCanvas"></canvas>
+        <div id="cropBox">
+            <div class="crop-handle handle-nw" data-handle="nw"></div>
+            <div class="crop-handle handle-ne" data-handle="ne"></div>
+            <div class="crop-handle handle-sw" data-handle="sw"></div>
+            <div class="crop-handle handle-se" data-handle="se"></div>
+            <div class="crop-handle handle-n" data-handle="n"></div>
+            <div class="crop-handle handle-s" data-handle="s"></div>
+            <div class="crop-handle handle-w" data-handle="w"></div>
+            <div class="crop-handle handle-e" data-handle="e"></div>
+        </div>
+    </div>
+
+    <!-- Enhancer Adjustment Sliders -->
+    <div class="enhancer-panel">
+        <div class="enhancer-header">
+            <span>Signature Enhancer Adjustments</span>
+            <button type="button" class="reset-link" onclick="resetAdjustments()">Reset</button>
+        </div>
+
+        <div class="slider-item">
+            <div class="slider-label"><span>Brightness</span><span id="valBrightnessLabel">100%</span></div>
+            <input type="range" id="adjBrightness" min="50" max="150" value="100" oninput="onSliderChange()">
+        </div>
+
+        <div class="slider-item">
+            <div class="slider-label"><span>Exposure</span><span id="valExposureLabel">0</span></div>
+            <input type="range" id="adjExposure" min="-50" max="50" value="0" oninput="onSliderChange()">
+        </div>
+
+        <div class="slider-item">
+            <div class="slider-label"><span>Contrast</span><span id="valContrastLabel">100%</span></div>
+            <input type="range" id="adjContrast" min="50" max="200" value="100" oninput="onSliderChange()">
+        </div>
+
+        <div class="slider-item">
+            <div class="slider-label"><span>Sharpness</span><span id="valSharpnessLabel">0</span></div>
+            <input type="range" id="adjSharpness" min="0" max="100" value="0" oninput="onSliderChange()">
+        </div>
+
+        <div class="slider-item">
+            <div class="slider-label"><span>Black Point</span><span id="valBlackPointLabel">0</span></div>
+            <input type="range" id="adjBlackPoint" min="0" max="80" value="0" oninput="onSliderChange()">
+        </div>
+
+        <div class="slider-item">
+            <div class="slider-label"><span>Highlight</span><span id="valHighlightLabel">0</span></div>
+            <input type="range" id="adjHighlight" min="-50" max="50" value="0" oninput="onSliderChange()">
+        </div>
+
+        <div class="slider-item">
+            <div class="slider-label"><span>Shadow</span><span id="valShadowLabel">0</span></div>
+            <input type="range" id="adjShadow" min="-50" max="50" value="0" oninput="onSliderChange()">
+        </div>
+    </div>
+
+    <button type="button" class="quick-btn" onclick="applyPanPreset()">⚡ Set PAN Sign Preset (4.5 x 2 cm)</button>
+
+    <!-- Dimensions (px, cm, mm, inch) -->
+    <div class="form-group">
+        <label>Unit of Measurement:</label>
+        <select id="unitSelect" onchange="handleUnitChange()">
+            <option value="cm" selected>Centimeters (cm)</option>
+            <option value="px">Pixels (px)</option>
+            <option value="mm">Millimeters (mm)</option>
+            <option value="inch">Inches (inch)</option>
+        </select>
+    </div>
+
+    <div class="row">
+        <div class="col form-group">
+            <label id="lblWidth">Width (cm):</label>
+            <input type="number" id="valWidth" step="0.1" value="4.5">
+        </div>
+        <div class="col form-group">
+            <label id="lblHeight">Height (cm):</label>
+            <input type="number" id="valHeight" step="0.1" value="2.0">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col form-group">
+            <label>DPI:</label>
+            <select id="valDpi">
+                <option value="200" selected>200 DPI (Standard)</option>
+                <option value="300">300 DPI</option>
+                <option value="150">150 DPI</option>
+            </select>
+        </div>
+        <div class="col form-group">
+            <label>Target Size (Max KB):</label>
+            <input type="number" id="valKb" value="20" placeholder="e.g. 20">
+        </div>
+    </div>
+
+    <button class="btn-action" onclick="processSignature()">Crop, Enhance & Resize</button>
+
+    <div class="status-msg" id="statusBox"></div>
+
+    <!-- Output Preview -->
+    <div class="preview-box" id="resultBox">
+        <label style="font-size: 11px; margin-bottom: 4px;">Processed Signature</label>
+        <img id="resPreview" alt="Processed Signature">
+    </div>
+
+    <a id="downloadLink" class="btn-download">Download Signature</a>
+</div>
+
+<script>
+let srcImage = new Image();
+let baseViewportCanvas = document.createElement('canvas');
+let downloadUrl = null;
+let liveRenderTimer = null;
+
+const cropContainer = document.getElementById('cropContainer');
+const sourceCanvas = document.getElementById('sourceCanvas');
+const sCtx = sourceCanvas.getContext('2d');
+const cropBox = document.getElementById('cropBox');
+
+let crop = { x: 20, y: 20, w: 180, h: 90 };
+let currentAction = null;
+let dragStartX = 0, dragStartY = 0;
+let initialCrop = {};
+
+document.getElementById('sigInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            srcImage = new Image();
+            srcImage.onload = function() {
+                // Compact inline indicator under Choose File
+                const bar = document.getElementById('miniUploadBar');
+                bar.style.display = 'flex';
+                document.getElementById('miniThumb').src = srcImage.src;
+                document.getElementById('miniUploadText').innerText =
+                    `${file.name} (${(file.size / 1024).toFixed(1)} KB • ${srcImage.width}x${srcImage.height}px)`;
+
+                initCropViewport();
+            };
+            srcImage.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+function initCropViewport() {
+    cropContainer.style.display = 'block';
+    const containerW = cropContainer.clientWidth || 390;
+    const aspect = srcImage.width / srcImage.height;
+    const targetW = containerW;
+    const targetH = Math.max(80, Math.round(containerW / aspect));
+
+    sourceCanvas.width = targetW;
+    sourceCanvas.height = targetH;
+
+    baseViewportCanvas.width = targetW;
+    baseViewportCanvas.height = targetH;
+    const bCtx = baseViewportCanvas.getContext('2d');
+    bCtx.drawImage(srcImage, 0, 0, targetW, targetH);
+
+    renderLiveViewport();
+
+    crop.w = Math.round(targetW * 0.85);
+    crop.h = Math.round(targetH * 0.75);
+    crop.x = Math.round((targetW - crop.w) / 2);
+    crop.y = Math.round((targetH - crop.h) / 2);
+    renderCropBox();
+}
+
+function renderLiveViewport() {
+    if (!srcImage.src || !baseViewportCanvas.width) return;
+    sCtx.clearRect(0, 0, sourceCanvas.width, sourceCanvas.height);
+    sCtx.drawImage(baseViewportCanvas, 0, 0);
+    applyEnhancementsToCanvas(sourceCanvas);
+}
+
+function renderCropBox() {
+    cropBox.style.left = crop.x + 'px';
+    cropBox.style.top = crop.y + 'px';
+    cropBox.style.width = crop.w + 'px';
+    cropBox.style.height = crop.h + 'px';
+}
+
+function getEventCoords(e) {
+    return e.touches ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY };
+}
+
+cropBox.addEventListener('mousedown', startCropInteraction);
+cropBox.addEventListener('touchstart', startCropInteraction, { passive: false });
+
+function startCropInteraction(e) {
+    e.preventDefault();
+    const coords = getEventCoords(e);
+    dragStartX = coords.x;
+    dragStartY = coords.y;
+    initialCrop = { ...crop };
+    currentAction = e.target.dataset.handle ? e.target.dataset.handle : 'move';
+
+    window.addEventListener('mousemove', handleCropDrag);
+    window.addEventListener('touchmove', handleCropDrag, { passive: false });
+    window.addEventListener('mouseup', endCropInteraction);
+    window.addEventListener('touchend', endCropInteraction);
+}
+
+function handleCropDrag(e) {
+    if (!currentAction) return;
+    e.preventDefault();
+    const coords = getEventCoords(e);
+    const dx = coords.x - dragStartX;
+    const dy = coords.y - dragStartY;
+
+    const maxW = sourceCanvas.width;
+    const maxH = sourceCanvas.height;
+
+    if (currentAction === 'move') {
+        crop.x = Math.max(0, Math.min(initialCrop.x + dx, maxW - crop.w));
+        crop.y = Math.max(0, Math.min(initialCrop.y + dy, maxH - crop.h));
+    } else {
+        let newX = initialCrop.x;
+        let newY = initialCrop.y;
+        let newW = initialCrop.w;
+        let newH = initialCrop.h;
+
+        if (currentAction.includes('e')) newW = Math.min(Math.max(30, initialCrop.w + dx), maxW - newX);
+        if (currentAction.includes('s')) newH = Math.min(Math.max(30, initialCrop.h + dy), maxH - newY);
+        if (currentAction.includes('w')) {
+            const possibleW = initialCrop.w - dx;
+            if (possibleW >= 30 && initialCrop.x + dx >= 0) {
+                newX = initialCrop.x + dx;
+                newW = possibleW;
+            }
+        }
+        if (currentAction.includes('n')) {
+            const possibleH = initialCrop.h - dy;
+            if (possibleH >= 30 && initialCrop.y + dy >= 0) {
+                newY = initialCrop.y + dy;
+                newH = possibleH;
+            }
+        }
+
+        crop.x = newX;
+        crop.y = newY;
+        crop.w = newW;
+        crop.h = newH;
+    }
+
+    renderCropBox();
+}
+
+function endCropInteraction() {
+    currentAction = null;
+    window.removeEventListener('mousemove', handleCropDrag);
+    window.removeEventListener('touchmove', handleCropDrag);
+    window.removeEventListener('mouseup', endCropInteraction);
+    window.removeEventListener('touchend', endCropInteraction);
+}
+
+function updateAdjustmentLabels() {
+    document.getElementById('valBrightnessLabel').innerText = document.getElementById('adjBrightness').value + '%';
+    document.getElementById('valExposureLabel').innerText = document.getElementById('adjExposure').value;
+    document.getElementById('valContrastLabel').innerText = document.getElementById('adjContrast').value + '%';
+    document.getElementById('valSharpnessLabel').innerText = document.getElementById('adjSharpness').value;
+    document.getElementById('valBlackPointLabel').innerText = document.getElementById('adjBlackPoint').value;
+    document.getElementById('valHighlightLabel').innerText = document.getElementById('adjHighlight').value;
+    document.getElementById('valShadowLabel').innerText = document.getElementById('adjShadow').value;
+}
+
+function onSliderChange() {
+    updateAdjustmentLabels();
+    clearTimeout(liveRenderTimer);
+    liveRenderTimer = setTimeout(() => {
+        renderLiveViewport();
+    }, 20);
+}
+
+function resetAdjustments() {
+    document.getElementById('adjBrightness').value = 100;
+    document.getElementById('adjExposure').value = 0;
+    document.getElementById('adjContrast').value = 100;
+    document.getElementById('adjSharpness').value = 0;
+    document.getElementById('adjBlackPoint').value = 0;
+    document.getElementById('adjHighlight').value = 0;
+    document.getElementById('adjShadow').value = 0;
+    updateAdjustmentLabels();
+    renderLiveViewport();
+}
+
+function applyEnhancementsToCanvas(canvas) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const brightness = parseFloat(document.getElementById('adjBrightness').value) / 100;
+    const exposure = parseFloat(document.getElementById('adjExposure').value);
+    const contrast = parseFloat(document.getElementById('adjContrast').value) / 100;
+    const sharpness = parseFloat(document.getElementById('adjSharpness').value) / 100;
+    const blackPoint = parseFloat(document.getElementById('adjBlackPoint').value);
+    const highlight = parseFloat(document.getElementById('adjHighlight').value);
+    const shadow = parseFloat(document.getElementById('adjShadow').value);
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    let sharpData = null;
+    if (sharpness > 0) {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = w;
+        tempCanvas.height = h;
+        const tCtx = tempCanvas.getContext('2d');
+        tCtx.filter = 'blur(1.2px)';
+        tCtx.drawImage(canvas, 0, 0);
+        sharpData = tCtx.getImageData(0, 0, w, h).data;
+    }
+
+    const expFactor = Math.pow(2, exposure / 25);
+    const bpNorm = blackPoint * 2.2;
+
+    for (let i = 0; i < data.length; i += 4) {
+        for (let c = 0; c < 3; c++) {
+            let val = data[i + c];
+
+            if (sharpData) {
+                val = val + (val - sharpData[i + c]) * sharpness * 1.5;
+            }
+
+            val = val * expFactor * brightness;
+            val = Math.max(0, (val - bpNorm) * (255 / Math.max(1, 255 - bpNorm)));
+
+            if (val < 128 && shadow !== 0) {
+                val += shadow * (1 - val / 128) * 1.4;
+            } else if (val >= 128 && highlight !== 0) {
+                val += highlight * ((val - 128) / 127) * 1.4;
+            }
+
+            val = ((val - 128) * contrast) + 128;
+            data[i + c] = Math.max(0, Math.min(255, val));
+        }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+}
+
+function handleUnitChange() {
+    const u = document.getElementById('unitSelect').value;
+    document.getElementById('lblWidth').innerText = `Width (${u}):`;
+    document.getElementById('lblHeight').innerText = `Height (${u}):`;
+}
+
+function applyPanPreset() {
+    document.getElementById('unitSelect').value = 'cm';
+    handleUnitChange();
+    document.getElementById('valWidth').value = '4.5';
+    document.getElementById('valHeight').value = '2.0';
+    document.getElementById('valDpi').value = '200';
+    document.getElementById('valKb').value = '20';
+}
+
+function getTargetPixelDimensions() {
+    const unit = document.getElementById('unitSelect').value;
+    const w = parseFloat(document.getElementById('valWidth').value) || 4.5;
+    const h = parseFloat(document.getElementById('valHeight').value) || 2.0;
+    const dpi = parseInt(document.getElementById('valDpi').value) || 200;
+
+    if (unit === 'cm') {
+        return {
+            widthPx: Math.max(10, Math.round((w / 2.54) * dpi)),
+            heightPx: Math.max(10, Math.round((h / 2.54) * dpi))
+        };
+    } else if (unit === 'mm') {
+        return {
+            widthPx: Math.max(10, Math.round((w / 25.4) * dpi)),
+            heightPx: Math.max(10, Math.round((h / 25.4) * dpi))
+        };
+    } else if (unit === 'inch') {
+        return {
+            widthPx: Math.max(10, Math.round(w * dpi)),
+            heightPx: Math.max(10, Math.round(h * dpi))
+        };
+    } else {
+        return {
+            widthPx: Math.max(10, Math.round(w)),
+            heightPx: Math.max(10, Math.round(h))
+        };
+    }
+}
+
+async function processSignature() {
+    if (!srcImage.src) {
+        alert("Please select a signature image first.");
+        return;
+    }
+
+    const status = document.getElementById('statusBox');
+    status.innerText = "Cropping, enhancing & resizing...";
+
+    const { widthPx: targetWidthPx, heightPx: targetHeightPx } = getTargetPixelDimensions();
+    const targetKb = parseFloat(document.getElementById('valKb').value) || 20;
+
+    const scaleX = srcImage.width / sourceCanvas.width;
+    const scaleY = srcImage.height / sourceCanvas.height;
+    const sx = Math.max(0, crop.x * scaleX);
+    const sy = Math.max(0, crop.y * scaleY);
+    const sw = Math.min(srcImage.width - sx, crop.w * scaleX);
+    const sh = Math.min(srcImage.height - sy, crop.h * scaleY);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetWidthPx;
+    canvas.height = targetHeightPx;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    ctx.drawImage(srcImage, sx, sy, sw, sh, 0, 0, targetWidthPx, targetHeightPx);
+    applyEnhancementsToCanvas(canvas);
+
+    let lowQ = 0.05, highQ = 1.0;
+    let selectedBlob = null;
+
+    for (let step = 0; step < 12; step++) {
+        let testQ = (lowQ + highQ) / 2;
+        let blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', testQ));
+        let sizeKb = blob.size / 1024;
+
+        if (sizeKb <= targetKb) {
+            selectedBlob = blob;
+            lowQ = testQ;
+        } else {
+            highQ = testQ;
+        }
+    }
+
+    if (!selectedBlob) {
+        selectedBlob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.05));
+    }
+
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = URL.createObjectURL(selectedBlob);
+
+    document.getElementById('resultBox').style.display = 'block';
+    document.getElementById('resPreview').src = downloadUrl;
+
+    const dl = document.getElementById('downloadLink');
+    dl.href = downloadUrl;
+    dl.download = `signature_${Math.round(selectedBlob.size / 1024)}KB.jpg`;
+    dl.style.display = 'block';
+
+    const finalSize = (selectedBlob.size / 1024).toFixed(1);
+    status.innerText = `Ready: ${finalSize} KB (${targetWidthPx}x${targetHeightPx} px)`;
+}
+</script>
+
+</body>
+</html>
