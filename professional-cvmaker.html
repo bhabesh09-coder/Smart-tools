@@ -14,7 +14,7 @@
         body {
             background-color: #eef2f6;
             padding: 16px;
-            color: #222;
+            color: #000000;
         }
         .container {
             max-width: 650px;
@@ -28,15 +28,15 @@
             text-align: center;
             margin-bottom: 18px;
             color: #102c4e;
-            font-size: 21px;
+            font-size: 23px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
         .section-header {
             background-color: #102c4e;
-            padding: 8px 12px;
+            padding: 9px 12px;
             font-weight: bold;
-            font-size: 13px;
+            font-size: 14.5px;
             color: #ffffff;
             margin: 16px 0 10px 0;
             border-radius: 4px;
@@ -44,12 +44,12 @@
             letter-spacing: 0.5px;
         }
         .sub-header {
-            font-size: 12px;
+            font-size: 14px;
             font-weight: bold;
-            color: #1e293b;
+            color: #000000;
             margin: 10px 0 4px 0;
             background: #f8fafc;
-            padding: 4px 8px;
+            padding: 5px 8px;
             border-left: 3px solid #102c4e;
         }
         .row {
@@ -64,23 +64,24 @@
         }
         label {
             display: block;
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 600;
             margin-bottom: 3px;
-            color: #334155;
+            color: #000000;
         }
         input[type="text"], input[type="email"], input[type="file"], textarea, select {
             width: 100%;
-            padding: 7px 8px;
+            padding: 8px 9px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
-            font-size: 12px;
+            font-size: 14px;
+            color: #000000;
             outline: none;
             background: #fff;
         }
         textarea {
             resize: vertical;
-            height: 55px;
+            height: 60px;
         }
         input:focus, textarea:focus, select:focus {
             border-color: #102c4e;
@@ -91,7 +92,7 @@
             height: 48px;
             background: #102c4e;
             color: white;
-            font-size: 16px;
+            font-size: 17px;
             font-weight: bold;
             border: none;
             border-radius: 8px;
@@ -107,7 +108,7 @@
             color: white;
             text-decoration: none;
             border-radius: 8px;
-            font-size: 15px;
+            font-size: 16px;
             font-weight: bold;
             text-align: center;
             line-height: 48px;
@@ -123,7 +124,7 @@
             border: none;
             text-decoration: none;
             border-radius: 8px;
-            font-size: 15px;
+            font-size: 16px;
             font-weight: bold;
             text-align: center;
             line-height: 48px;
@@ -143,8 +144,8 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.15);
         }
         .note-text {
-            font-size: 12px;
-            color: #64748b;
+            font-size: 13px;
+            color: #000000;
             margin-top: 6px;
         }
     </style>
@@ -310,7 +311,7 @@
     <button type="button" id="downloadPdfBtn" class="btn-download-pdf" onclick="downloadCVPdf()">📄 Download CV (.pdf)</button>
 
     <div id="previewContainer">
-        <p style="font-size: 14px; font-weight: bold; margin: 15px 0 4px 0; color:#102c4e;">CV Preview:</p>
+        <p style="font-size: 15px; font-weight: bold; margin: 15px 0 4px 0; color:#102c4e;">CV Preview:</p>
         <p class="note-text">(Tap and hold on the image to save if download doesn't start automatically)</p>
         <img id="cvPreviewImg" alt="Generated CV Preview">
     </div>
@@ -353,8 +354,8 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
 }
 
 function buildA4PdfBlob(canvas) {
-    // High-quality JPEG stream inside an A4 PDF (595.28 x 841.89 pt)
-    const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.98);
+    // Maximum-quality JPEG stream inside an A4 PDF (595.28 x 841.89 pt)
+    const jpegDataUrl = canvas.toDataURL('image/jpeg', 1.0);
     const base64Data = jpegDataUrl.split(',')[1];
     const binaryStr = atob(base64Data);
     const imgBytes = new Uint8Array(binaryStr.length);
@@ -478,20 +479,23 @@ function generateCV() {
     const place = document.getElementById('cvPlace').value.trim();
     const date = document.getElementById('cvDate').value.trim();
 
-    // Canvas A4 Setup
+    // High-resolution A4 Canvas Setup (2x scale for crisp printing)
+    const scale = 2;
     const canvas = document.createElement('canvas');
-    canvas.width = 1240;
-    canvas.height = 1754;
+    canvas.width = 1240 * scale;
+    canvas.height = 1754 * scale;
     const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
 
     const navyColor = "#102c4e";
+    const blackColor = "#000000";
 
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, 1240, 1754);
 
     // Title
     ctx.fillStyle = navyColor;
-    ctx.font = "bold 28px Arial";
+    ctx.font = "bold 30px Arial";
     ctx.textAlign = "center";
     ctx.fillText("CURRICULUM VITAE", 620, 65);
 
@@ -506,50 +510,50 @@ function generateCV() {
     let y = 125;
     ctx.textAlign = "left";
     ctx.fillStyle = navyColor;
-    ctx.font = "bold 30px Arial";
+    ctx.font = "bold 32px Arial";
     ctx.fillText(name, 85, y);
 
-    y += 32;
-    ctx.font = "bold 15.5px Arial";
-    ctx.fillStyle = "#1e293b";
+    y += 33;
+    ctx.font = "bold 17.5px Arial";
+    ctx.fillStyle = blackColor;
     ctx.fillText("Mobile: ", 85, y);
-    ctx.font = "15.5px Arial";
-    ctx.fillText(mob, 148, y);
+    ctx.font = "17.5px Arial";
+    ctx.fillText(mob, 155, y);
 
-    y += 24;
-    ctx.font = "bold 15.5px Arial";
+    y += 25;
+    ctx.font = "bold 17.5px Arial";
     ctx.fillText("Email: ", 85, y);
-    ctx.font = "15.5px Arial";
-    ctx.fillText(email, 142, y);
+    ctx.font = "17.5px Arial";
+    ctx.fillText(email, 148, y);
 
-    y += 24;
-    ctx.font = "bold 15.5px Arial";
+    y += 25;
+    ctx.font = "bold 17.5px Arial";
     ctx.fillText("Address: ", 85, y);
-    ctx.font = "15.5px Arial";
-    ctx.fillText(addr1, 160, y);
+    ctx.font = "17.5px Arial";
+    ctx.fillText(addr1, 168, y);
 
     if (addr2) {
-        y += 22;
-        ctx.fillText(addr2, 160, y);
+        y += 23;
+        ctx.fillText(addr2, 168, y);
     }
 
     // Photo Right
     const photoX = 1000, photoY = 98, photoW = 145, photoH = 165;
     if (uploadedPhoto && uploadedPhoto.complete) {
         ctx.drawImage(uploadedPhoto, photoX, photoY, photoW, photoH);
-        ctx.strokeStyle = "#64748b";
+        ctx.strokeStyle = blackColor;
         ctx.lineWidth = 1.5;
         ctx.strokeRect(photoX, photoY, photoW, photoH);
     } else {
         ctx.save();
         ctx.setLineDash([5, 4]);
-        ctx.strokeStyle = "#94a3b8";
+        ctx.strokeStyle = blackColor;
         ctx.lineWidth = 1.5;
         ctx.strokeRect(photoX, photoY, photoW, photoH);
         ctx.restore();
 
-        ctx.fillStyle = "#64748b";
-        ctx.font = "13px Arial";
+        ctx.fillStyle = blackColor;
+        ctx.font = "bold 14.5px Arial";
         ctx.textAlign = "center";
         ctx.fillText("PASSPORT", photoX + photoW / 2, photoY + 72);
         ctx.fillText("SIZE", photoX + photoW / 2, photoY + 90);
@@ -561,19 +565,19 @@ function generateCV() {
 
     function drawNavyBanner(title) {
         ctx.fillStyle = navyColor;
-        ctx.fillRect(85, y, 1070, 34);
+        ctx.fillRect(85, y, 1070, 35);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 16.5px Arial";
+        ctx.font = "bold 18px Arial";
         ctx.textAlign = "left";
-        ctx.fillText(title, 102, y + 23);
-        y += 52;
+        ctx.fillText(title, 102, y + 24);
+        y += 53;
     }
 
     // 1. CAREER OBJECTIVE
     drawNavyBanner("CAREER OBJECTIVE");
-    ctx.fillStyle = "#1e293b";
-    ctx.font = "15.5px Arial";
-    y = wrapText(ctx, objective, 88, y, 1060, 24);
+    ctx.fillStyle = blackColor;
+    ctx.font = "17.5px Arial";
+    y = wrapText(ctx, objective, 88, y, 1060, 25);
     y += 12;
 
     // 2. PERSONAL INFORMATION
@@ -589,12 +593,12 @@ function generateCV() {
     ];
 
     for (let item of personalInfo) {
-        ctx.fillStyle = "#1e293b";
-        ctx.font = "bold 15.5px Arial";
+        ctx.fillStyle = blackColor;
+        ctx.font = "bold 17.5px Arial";
         ctx.fillText(item[0], 95, y);
-        ctx.font = "15.5px Arial";
+        ctx.font = "17.5px Arial";
         ctx.fillText(":   " + item[1], 320, y);
-        y += 27;
+        y += 28;
     }
     y += 12;
 
@@ -612,7 +616,7 @@ function generateCV() {
     ctx.strokeRect(colX[0], y, 1070, headerH);
 
     ctx.fillStyle = navyColor;
-    ctx.font = "bold 15px Arial";
+    ctx.font = "bold 16.5px Arial";
     ctx.fillText("Qualification", colX[0] + 15, y + 27);
     ctx.fillText("Board / University", colX[1] + 15, y + 27);
     ctx.fillText("Year of", colX[2] + 15, y + 20);
@@ -627,8 +631,8 @@ function generateCV() {
     y += headerH;
 
     const rowH = 36;
-    ctx.font = "15px Arial";
-    ctx.fillStyle = "#1e293b";
+    ctx.font = "17px Arial";
+    ctx.fillStyle = blackColor;
     for (let parts of eduList) {
         ctx.strokeRect(colX[0], y, 1070, rowH);
         ctx.fillText(parts[0] || "", colX[0] + 15, y + 23);
@@ -647,18 +651,18 @@ function generateCV() {
     // 4. COMPUTER SKILLS (Optional - renders only if skills are filled)
     if (skills.length > 0) {
         drawNavyBanner("COMPUTER SKILLS");
-        ctx.fillStyle = "#1e293b";
-        ctx.font = "15px Arial";
+        ctx.fillStyle = blackColor;
+        ctx.font = "17px Arial";
         const midSkill = Math.ceil(skills.length / 2);
         let leftSkillY = y;
         let rightSkillY = y;
 
         for (let i = 0; i < midSkill; i++) {
-            leftSkillY = wrapText(ctx, "• " + skills[i], 95, leftSkillY, 500, 23);
+            leftSkillY = wrapText(ctx, "• " + skills[i], 95, leftSkillY, 500, 24);
             leftSkillY += 3;
         }
         for (let i = midSkill; i < skills.length; i++) {
-            rightSkillY = wrapText(ctx, "• " + skills[i], 630, rightSkillY, 510, 23);
+            rightSkillY = wrapText(ctx, "• " + skills[i], 630, rightSkillY, 510, 24);
             rightSkillY += 3;
         }
         y = Math.max(leftSkillY, rightSkillY) + 10;
@@ -667,8 +671,8 @@ function generateCV() {
     // 5. LANGUAGES KNOWN
     if (langs) {
         drawNavyBanner("LANGUAGES KNOWN");
-        ctx.fillStyle = "#1e293b";
-        ctx.font = "15.5px Arial";
+        ctx.fillStyle = blackColor;
+        ctx.font = "17.5px Arial";
         ctx.fillText("• " + langs, 95, y);
         y += 32;
     }
@@ -676,57 +680,57 @@ function generateCV() {
     // 6. STRENGTHS
     if (strengths.length > 0) {
         drawNavyBanner("STRENGTHS");
-        ctx.fillStyle = "#1e293b";
-        ctx.font = "15px Arial";
+        ctx.fillStyle = blackColor;
+        ctx.font = "17px Arial";
         const midStr = Math.ceil(strengths.length / 2);
         let leftStrY = y;
         let rightStrY = y;
 
         for (let i = 0; i < midStr; i++) {
             ctx.fillText("• " + strengths[i], 95, leftStrY);
-            leftStrY += 25;
+            leftStrY += 26;
         }
         for (let i = midStr; i < strengths.length; i++) {
             ctx.fillText("• " + strengths[i], 630, rightStrY);
-            rightStrY += 25;
+            rightStrY += 26;
         }
         y = Math.max(leftStrY, rightStrY) + 12;
     }
 
     // 7. WORK EXPERIENCE
     drawNavyBanner("WORK EXPERIENCE");
-    ctx.fillStyle = "#1e293b";
-    ctx.font = "bold 15.5px Arial";
+    ctx.fillStyle = blackColor;
+    ctx.font = "bold 17.5px Arial";
     ctx.fillText(expTitle, 95, y);
-    y += 24;
-    ctx.font = "15.5px Arial";
-    y = wrapText(ctx, expDesc, 95, y, 1050, 23);
+    y += 25;
+    ctx.font = "17.5px Arial";
+    y = wrapText(ctx, expDesc, 95, y, 1050, 24);
     y += 14;
 
     // 8. DECLARATION
     drawNavyBanner("DECLARATION");
-    ctx.fillStyle = "#1e293b";
-    ctx.font = "15.5px Arial";
-    y = wrapText(ctx, "I hereby declare that all the information provided above is true and correct to the best of my knowledge and belief.", 95, y, 1050, 23);
+    ctx.fillStyle = blackColor;
+    ctx.font = "17.5px Arial";
+    y = wrapText(ctx, "I hereby declare that all the information provided above is true and correct to the best of my knowledge and belief.", 95, y, 1050, 24);
     y += 45;
 
     // Footer
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "bold 15.5px Arial";
+    ctx.fillStyle = blackColor;
+    ctx.font = "bold 17.5px Arial";
     ctx.fillText("Place:  " + place, 95, y);
-    y += 28;
+    y += 29;
     ctx.fillText("Date:   " + date, 95, y);
 
     ctx.beginPath();
     ctx.moveTo(910, y - 12);
     ctx.lineTo(1145, y - 12);
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = "#334155";
+    ctx.strokeStyle = blackColor;
     ctx.stroke();
 
     ctx.textAlign = "center";
     ctx.fillStyle = navyColor;
-    ctx.font = "bold 15.5px Arial";
+    ctx.font = "bold 17.5px Arial";
     ctx.fillText("(" + name + ")", 1027, y + 14);
 
     // Output Data URL
