@@ -1,3 +1,15 @@
+{
+  "name": "Tech Point Desi Smart Tools",
+  "short_name": "Smart Tools",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1320",
+  "theme_color": "#102c4e",
+  "description": "All-in-One Smart Document Studio for cropping, resizing, CV, and biodata.",
+  "categories": [
+    "photo"
+  ],
   "icons": [
     {
       "src": "launchericon-192x192.png",
@@ -9,4 +21,5 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ],
+  ]
+}
