@@ -90,6 +90,24 @@
     padding: 10px 14px; border-radius: 10px; font-size: 0.78rem; margin-bottom: 12px;
   }
 
+  .pdf-unlock-box {
+    display: none;
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    border-radius: 14px;
+    padding: 14px;
+    margin: 12px 0;
+  }
+  .pdf-unlock-box.active { display: block; }
+  .pdf-unlock-title { font-size: 0.92rem; font-weight: 700; color: #92400e; margin-bottom: 4px; }
+  .pdf-unlock-sub { font-size: 0.78rem; color: #78350f; margin-bottom: 10px; }
+  .pdf-unlock-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pdf-unlock-row input {
+    flex: 1; min-width: 190px; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid #d97706; font-size: 0.88rem; background: #fff;
+  }
+  .pdf-unlock-error { color: #b91c1c; font-size: 0.78rem; font-weight: 600; margin-top: 8px; min-height: 18px; }
+
   .dropzone {
     border: 2px dashed #8b5cf6; border-radius: 14px; padding: 24px 14px;
     text-align: center; background: #f5f3ff; cursor: pointer; transition: 0.2s;
@@ -151,6 +169,32 @@
     display: flex; justify-content: space-between; align-items: center;
   }
   .del-link { background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer; }
+
+  #passportPrintArea { display: none; }
+  @media print {
+    body * { visibility: hidden !important; }
+    body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
+    #passportPrintArea, #passportPrintArea * { visibility: visible !important; }
+    #passportPrintArea {
+      display: block !important;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+    #passportPrintImg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      image-rendering: -webkit-optimize-contrast;
+    }
+  }
 </style>
 </head>
 <body>
@@ -253,7 +297,7 @@
     </div>
     <div class="modal-body">
       <div class="security-note" id="cardStatusMsg">
-        🔒 <b>100% Local Device Processing:</b> फ़ाइल सीधे आपके फ़ोन में प्रोसेस होती है, किसी सर्वर पर नहीं जाती। JPG/PNG/Screenshot ऑफ़लाइन तुरंत क्रॉप होता है।
+        🔒 <b>100% Local Device Processing:</b> फ़ाइल सीधे आपके फ़ोन में प्रोसेस होती है, किसी सर्वर पर नहीं जाती। Password-protected PDF भी यहीं अनलॉक होकर Auto Crop होता है।
       </div>
 
       <input type="file" id="cardFileInput" accept="image/*,.pdf,application/pdf" hidden onchange="handleCardFile(event)">
@@ -261,6 +305,18 @@
         <div style="font-size:2rem;">🖼️</div>
         <h4 id="dropLabel">Tap Here to Select Card Photo / Screenshot / PDF</h4>
         <span>Auto Crop Front & Back (Full Bottom Included) • Manual Drag Crop • PVC Size (85.6 × 54 mm • 300 DPI)</span>
+      </div>
+
+      <div class="pdf-unlock-box" id="pdfUnlockBox">
+        <div class="pdf-unlock-title">🔐 Password Protected PDF Detected</div>
+        <div class="pdf-unlock-sub" id="pdfUnlockFileName">इस PDF को खोलने के लिए पासवर्ड डालें (जैसे e-Aadhaar में नाम के पहले 4 अक्षर + जन्म वर्ष):</div>
+        <div class="pdf-unlock-row">
+          <input type="password" id="pdfPasswordInput" placeholder="Enter PDF password..." onkeydown="if(event.key==='Enter') unlockPendingPdf()">
+          <button class="btn btn-outline" type="button" onclick="togglePdfPasswordVisibility()">👁️ Show</button>
+          <button class="btn btn-emerald" type="button" onclick="unlockPendingPdf()">🔓 Unlock & Crop</button>
+          <button class="btn btn-outline" type="button" onclick="cancelPdfUnlock()">Cancel</button>
+        </div>
+        <div class="pdf-unlock-error" id="pdfUnlockError"></div>
       </div>
 
       <div class="btn-row" id="cardModeRow" style="display:none;">
@@ -298,9 +354,11 @@
       </div>
 
       <div class="btn-row" id="cardDownloadBar" style="display:none; border-top:1px solid #e2e8f0; padding-top:12px;">
-        <button class="btn btn-outline" onclick="downloadCombinedPVC()">⬇ Both Side-by-Side</button>
-        <button class="btn btn-primary" onclick="generateCardPrintSheet('A4')">🖨️ A4 Printable</button>
-        <button class="btn btn-blue" onclick="generateCardPrintSheet('4x6')">🖼️ 4×6 Page Print</button>
+        <button class="btn btn-outline" onclick="downloadCombinedPVC()">⬇ Both Side-by-Side (HQ)</button>
+        <button class="btn btn-primary" onclick="generateCardPrintSheet('A4')">⬇ A4 HQ Download</button>
+        <button class="btn btn-emerald" onclick="printCardSheet('A4')">🖨️ Print A4 (HQ)</button>
+        <button class="btn btn-blue" onclick="generateCardPrintSheet('4x6')">⬇ 4×6 HQ Download</button>
+        <button class="btn btn-emerald" onclick="printCardSheet('4x6')">🖨️ Print 4×6 (HQ)</button>
         <button class="btn btn-outline" onclick="document.getElementById('cardFileInput').click()">🔄 Change File</button>
       </div>
     </div>
@@ -386,7 +444,8 @@
 
           <div class="btn-row">
             <button class="btn btn-outline" style="flex:1; justify-content:center;" onclick="resetAllRotations()">↺ Reset 90° Rotations</button>
-            <button class="btn btn-emerald" style="flex:1.4; justify-content:center;" onclick="downloadPassportSheet()">⬇ Download Sheet (JPG)</button>
+            <button class="btn btn-emerald" style="flex:1.2; justify-content:center;" onclick="downloadPassportSheet()">⬇ Download Sheet (JPG)</button>
+            <button class="btn btn-blue" style="flex:1; justify-content:center;" onclick="printPassportSheet()">🖨️ Print Sheet</button>
           </div>
         </div>
 
@@ -419,6 +478,10 @@
   </div>
 </div>
 
+<div id="passportPrintArea">
+  <img id="passportPrintImg" alt="Print Sheet">
+</div>
+
 <script>
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -426,6 +489,8 @@ if (window.pdfjsLib) {
 
 let currentCardType = 'ration';
 let loadedDocCanvas = document.createElement('canvas');
+let pendingPdfBytes = null;
+let pendingPdfName = '';
 let isDrawing = false, startX = 0, startY = 0, selRect = null;
 let pinchZoomLevel = 1, pinchStartDist = 0, pinchStartZoom = 1, isPinching = false;
 let pinchPrevMidX = 0, pinchPrevMidY = 0;
@@ -462,13 +527,92 @@ function openCardModal(type) {
   };
   document.getElementById('cardModalTitle').innerText = titles[type];
   document.getElementById('cardModalHeader').style.background = headers[type];
+  cancelPdfUnlock();
   document.getElementById('cardModal').classList.add('active');
+}
+
+function showPdfUnlockBox(fileName, errorText) {
+  const box = document.getElementById('pdfUnlockBox');
+  const nameEl = document.getElementById('pdfUnlockFileName');
+  const errEl = document.getElementById('pdfUnlockError');
+  const passInput = document.getElementById('pdfPasswordInput');
+
+  nameEl.innerText = `फ़ाइल: ${fileName} — इस PDF को खोलने के लिए पासवर्ड डालें:`;
+  errEl.innerText = errorText || '';
+  box.classList.add('active');
+  passInput.focus();
+}
+
+function cancelPdfUnlock() {
+  pendingPdfBytes = null;
+  pendingPdfName = '';
+  document.getElementById('pdfUnlockBox').classList.remove('active');
+  document.getElementById('pdfPasswordInput').value = '';
+  document.getElementById('pdfUnlockError').innerText = '';
+}
+
+function togglePdfPasswordVisibility() {
+  const input = document.getElementById('pdfPasswordInput');
+  input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+async function renderPdfBytesToCrop(bytes, password) {
+  const loadingTask = pdfjsLib.getDocument({
+    data: bytes.slice(0),
+    password: password || undefined
+  });
+  const pdf = await loadingTask.promise;
+  const page = await pdf.getPage(1);
+  const viewport = page.getViewport({ scale: 3.0 });
+  loadedDocCanvas.width = viewport.width;
+  loadedDocCanvas.height = viewport.height;
+  const ctx = loadedDocCanvas.getContext('2d');
+  ctx.clearRect(0, 0, loadedDocCanvas.width, loadedDocCanvas.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  await page.render({ canvasContext: ctx, viewport }).promise;
+
+  cancelPdfUnlock();
+  document.getElementById('cardStatusMsg').innerHTML =
+    password
+      ? '🔓 <b>PDF Unlocked:</b> पासवर्ड से PDF खुल गया और High-Quality Auto Crop तैयार है।'
+      : '🔒 <b>100% Local Device Processing:</b> PDF सीधे आपके फ़ोन में रेंडर होकर High-Quality Auto Crop हो गया है।';
+  processAutoCrop();
+}
+
+async function unlockPendingPdf() {
+  const passInput = document.getElementById('pdfPasswordInput');
+  const errEl = document.getElementById('pdfUnlockError');
+  const password = passInput.value;
+
+  if (!pendingPdfBytes) {
+    errEl.innerText = 'कृपया पहले PDF फ़ाइल चुनें।';
+    return;
+  }
+  if (!password) {
+    errEl.innerText = 'कृपया PDF का पासवर्ड डालें।';
+    passInput.focus();
+    return;
+  }
+
+  errEl.innerText = '⏳ PDF अनलॉक हो रहा है...';
+  try {
+    await renderPdfBytesToCrop(pendingPdfBytes, password);
+  } catch (err) {
+    if (err && (err.name === 'PasswordException' || /password/i.test(err.message || ''))) {
+      errEl.innerText = '❌ गलत पासवर्ड! कृपया सही पासवर्ड डालकर फिर से कोशिश करें।';
+      passInput.select();
+    } else {
+      errEl.innerText = '⚠️ PDF रेंडर नहीं हो सका—कृपया फ़ाइल जांचें या JPG/PNG चुनें।';
+    }
+  }
 }
 
 async function handleCardFile(e) {
   const file = e.target.files[0];
   if (!file) return;
 
+  cancelPdfUnlock();
   const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
 
   if (isPdf) {
@@ -480,17 +624,22 @@ async function handleCardFile(e) {
     }
     try {
       const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const page = await pdf.getPage(1);
-      const viewport = page.getViewport({ scale: 2.5 });
-      loadedDocCanvas.width = viewport.width;
-      loadedDocCanvas.height = viewport.height;
-      await page.render({ canvasContext: loadedDocCanvas.getContext('2d'), viewport }).promise;
-      processAutoCrop();
+      const bytes = new Uint8Array(arrayBuffer);
+      await renderPdfBytesToCrop(bytes, '');
     } catch (err) {
-      document.getElementById('cardStatusMsg').innerHTML =
-        "⚠️ ऑफ़लाइन में PDF रेंडर नहीं हो सका—कृपया कार्ड की <b>JPG/PNG फ़ोटो या स्क्रीनशॉट</b> अपलोड करें।";
-      setCropMode('manual');
+      const arrayBuffer = await file.arrayBuffer();
+      pendingPdfBytes = new Uint8Array(arrayBuffer);
+      pendingPdfName = file.name;
+
+      if (err && (err.name === 'PasswordException' || /password/i.test(err.message || ''))) {
+        document.getElementById('cardStatusMsg').innerHTML =
+          '🔐 <b>Password Protected PDF:</b> नीचे पासवर्ड डालकर Unlock करें, फिर Auto Crop होगा।';
+        showPdfUnlockBox(file.name, '');
+      } else {
+        document.getElementById('cardStatusMsg').innerHTML =
+          '🔐 <b>PDF Locked / Protected:</b> यदि यह PDF पासवर्ड से लॉक है तो नीचे पासवर्ड डालें।';
+        showPdfUnlockBox(file.name, 'यह PDF लॉक हो सकती है—पासवर्ड डालकर देखें।');
+      }
     }
   } else {
     const reader = new FileReader();
@@ -499,7 +648,10 @@ async function handleCardFile(e) {
       img.onload = function() {
         loadedDocCanvas.width = img.width;
         loadedDocCanvas.height = img.height;
-        loadedDocCanvas.getContext('2d').drawImage(img, 0, 0);
+        const ctx = loadedDocCanvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0);
         processAutoCrop();
       };
       img.src = ev.target.result;
@@ -511,6 +663,10 @@ async function handleCardFile(e) {
 function processAutoCrop() {
   const frontCtx = document.getElementById('frontCanvas').getContext('2d');
   const backCtx = document.getElementById('backCanvas').getContext('2d');
+  frontCtx.imageSmoothingEnabled = true;
+  frontCtx.imageSmoothingQuality = 'high';
+  backCtx.imageSmoothingEnabled = true;
+  backCtx.imageSmoothingQuality = 'high';
   frontCtx.fillStyle = "#fff";
   frontCtx.fillRect(0, 0, 1011, 638);
   backCtx.fillStyle = "#fff";
@@ -733,6 +889,8 @@ function applyManualSelection() {
   if (!selRect || selRect.w < 10) return;
   const targetId = document.getElementById('manualTarget').value === 'front' ? 'frontCanvas' : 'backCanvas';
   const tCtx = document.getElementById(targetId).getContext('2d');
+  tCtx.imageSmoothingEnabled = true;
+  tCtx.imageSmoothingQuality = 'high';
   tCtx.fillStyle = "#fff";
   tCtx.fillRect(0, 0, 1011, 638);
   tCtx.drawImage(loadedDocCanvas, selRect.x, selRect.y, selRect.w, selRect.h, 0, 0, 1011, 638);
@@ -743,7 +901,7 @@ function applyManualSelection() {
 function downloadCanvas(canvasId, filename) {
   const link = document.createElement('a');
   link.download = filename;
-  link.href = document.getElementById(canvasId).toDataURL('image/jpeg', 0.95);
+  link.href = document.getElementById(canvasId).toDataURL('image/jpeg', 0.99);
   link.click();
 }
 
@@ -751,40 +909,95 @@ function downloadCombinedPVC() {
   const c = document.createElement('canvas');
   c.width = 2080; c.height = 680;
   const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.drawImage(document.getElementById('frontCanvas'), 20, 20);
   ctx.drawImage(document.getElementById('backCanvas'), 1050, 20);
   const link = document.createElement('a');
-  link.download = 'PVC_Card_Both_Sides.jpg';
-  link.href = c.toDataURL('image/jpeg', 0.95);
+  link.download = `${currentCardType}_PVC_Both_Sides_HQ.jpg`;
+  link.href = c.toDataURL('image/jpeg', 0.99);
   link.click();
 }
 
-function generateCardPrintSheet(size) {
+function buildCardPrintSheetCanvas(size) {
+  const frontCanvas = document.getElementById('frontCanvas');
+  const backCanvas = document.getElementById('backCanvas');
   const c = document.createElement('canvas');
-  c.width = size === 'A4' ? 2480 : 1200;
-  c.height = size === 'A4' ? 3508 : 1800;
+
+  if (size === 'A4') {
+    c.width = 2480;
+    c.height = 3508;
+  } else {
+    c.width = 1800;
+    c.height = 1200;
+  }
+
   const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, c.width, c.height);
 
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 3;
+
   if (size === 'A4') {
-    ctx.drawImage(document.getElementById('frontCanvas'), 180, 180, 1011, 638);
-    ctx.strokeRect(180, 180, 1011, 638);
-    ctx.drawImage(document.getElementById('backCanvas'), 1280, 180, 1011, 638);
-    ctx.strokeRect(1280, 180, 1011, 638);
+    const cardW = 1011;
+    const cardH = 638;
+    const gapX = 120;
+    const startX = Math.round((c.width - (cardW * 2 + gapX)) / 2);
+    const startY = 220;
+
+    ctx.drawImage(frontCanvas, 0, 0, frontCanvas.width, frontCanvas.height, startX, startY, cardW, cardH);
+    ctx.strokeRect(startX, startY, cardW, cardH);
+
+    ctx.drawImage(backCanvas, 0, 0, backCanvas.width, backCanvas.height, startX + cardW + gapX, startY, cardW, cardH);
+    ctx.strokeRect(startX + cardW + gapX, startY, cardW, cardH);
   } else {
-    ctx.drawImage(document.getElementById('frontCanvas'), 94, 160, 1011, 638);
-    ctx.strokeRect(94, 160, 1011, 638);
-    ctx.drawImage(document.getElementById('backCanvas'), 94, 960, 1011, 638);
-    ctx.strokeRect(94, 960, 1011, 638);
+    const cardW = 790;
+    const cardH = 499;
+    const gapX = 60;
+    const startX = Math.round((c.width - (cardW * 2 + gapX)) / 2);
+    const startY = Math.round((c.height - cardH) / 2);
+
+    ctx.drawImage(frontCanvas, 0, 0, frontCanvas.width, frontCanvas.height, startX, startY, cardW, cardH);
+    ctx.strokeRect(startX, startY, cardW, cardH);
+
+    ctx.drawImage(backCanvas, 0, 0, backCanvas.width, backCanvas.height, startX + cardW + gapX, startY, cardW, cardH);
+    ctx.strokeRect(startX + cardW + gapX, startY, cardW, cardH);
   }
 
+  return c;
+}
+
+function generateCardPrintSheet(size) {
+  const sheetCanvas = buildCardPrintSheetCanvas(size);
   const link = document.createElement('a');
-  link.download = `PVC_Card_${size}_Print.jpg`;
-  link.href = c.toDataURL('image/jpeg', 0.96);
+  link.download = `${currentCardType}_PVC_${size}_HQ_Print.jpg`;
+  link.href = sheetCanvas.toDataURL('image/jpeg', 0.99);
   link.click();
+}
+
+function printCardSheet(size) {
+  const sheetCanvas = buildCardPrintSheetCanvas(size);
+  const printImg = document.getElementById('passportPrintImg');
+
+  let pageStyle = document.getElementById('dynamicPrintPageStyle');
+  if (!pageStyle) {
+    pageStyle = document.createElement('style');
+    pageStyle.id = 'dynamicPrintPageStyle';
+    document.head.appendChild(pageStyle);
+  }
+
+  const pageSize = size === 'A4' ? 'A4 portrait' : '6in 4in landscape';
+  pageStyle.textContent = `@page { size: ${pageSize}; margin: 0; }`;
+
+  printImg.onload = function() {
+    window.print();
+  };
+  printImg.src = sheetCanvas.toDataURL('image/png', 1.0);
 }
 
 /* ==================== 2. PASSPORT PHOTO STUDIO (SIZE + UNIT + LAYOUT + 90° ROTATE) ==================== */
@@ -797,13 +1010,13 @@ function convertToInches(val, unit) {
   if (!num || num <= 0) return 1.38;
   if (unit === 'inch') return num;
   if (unit === 'mm') return num / 25.4;
-  return num / 2.54; // cm
+  return num / 2.54;
 }
 
 function convertFromInches(inches, unit) {
   if (unit === 'inch') return inches;
   if (unit === 'mm') return inches * 25.4;
-  return inches * 2.54; // cm
+  return inches * 2.54;
 }
 
 function getSelectedPhotoDimensionsInches() {
@@ -1016,6 +1229,30 @@ function downloadPassportSheet() {
   link.download = `Passport_${preset}_${count}Photos_${layout}.jpg`;
   link.href = document.getElementById('passportSheetCanvas').toDataURL('image/jpeg', 0.96);
   link.click();
+}
+
+function printPassportSheet() {
+  const canvas = document.getElementById('passportSheetCanvas');
+  const layout = document.getElementById('paperLayout').value;
+  const printImg = document.getElementById('passportPrintImg');
+
+  let pageStyle = document.getElementById('dynamicPrintPageStyle');
+  if (!pageStyle) {
+    pageStyle = document.createElement('style');
+    pageStyle.id = 'dynamicPrintPageStyle';
+    document.head.appendChild(pageStyle);
+  }
+
+  let pageSize = '4in 6in portrait';
+  if (layout === '4x6_h') pageSize = '6in 4in landscape';
+  else if (layout === 'A4_v') pageSize = 'A4 portrait';
+
+  pageStyle.textContent = `@page { size: ${pageSize}; margin: 0; }`;
+
+  printImg.onload = function() {
+    window.print();
+  };
+  printImg.src = canvas.toDataURL('image/png', 1.0);
 }
 
 /* ==================== 3. USEFUL LINKS MANAGER ==================== */
